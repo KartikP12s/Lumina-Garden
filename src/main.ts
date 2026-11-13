@@ -5,8 +5,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GrowingPlant } from './plant';
-import { GARDEN_POSITIONS, GROWTH_SECONDS, MAX_PLANTS, growthStage, hashSeed } from './generator';
-import { environmentAt } from './environment';
+import { GARDEN_POSITIONS, GROWTH_SECONDS, MAX_PLANTS, growthStage, hashSeed, SPECIES, SPECIES_IDS, type SpeciesId } from './generator';
+import { environmentAt, clampLantern } from './environment';
 import { canFinish, type SessionPhase } from './session';
 import './style.css';
 
@@ -14,7 +14,7 @@ const leafIcon = `<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path 
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   <header class="topbar">
     <a class="brand" href="./" aria-label="LuminaGarden home">${leafIcon}<span>Lumina<span class="brand-light">Garden</span><small>A LITTLE LIGHT. A LITTLE LIFE.</small></span></a>
-    <div class="project-tag"><span class="status-dot"></span> INTERACTIVE GRAPHICS LAB <span class="divider">/</span> ALPHA 04</div>
+    <div class="project-tag"><span class="status-dot"></span> INTERACTIVE GRAPHICS LAB <span class="divider">/</span> BETA 05</div>
     <div class="header-actions"><button id="menu" class="quiet-button">Menu</button><button id="help" class="quiet-button">How to grow <span>↗</span></button></div>
   </header>
   <main>
@@ -24,7 +24,9 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
       <p class="intro">A garden grown from simple rules.<br>Every seed has a story of its own.</p>
       <section class="seed-section" aria-label="Plant controls">
         <div class="section-label"><span>01 — PLANT A SEED</span><span class="tiny-leaf">✳</span></div>
-        <div class="species-card">${leafIcon}<div><strong>Lumina bloom</strong><small>Procedural plant · one shared rule set</small></div><span class="species-dot"></span></div>
+        <label for="species" class="species-label">Plant family</label>
+        <select id="species">${SPECIES_IDS.map(id => `<option value="${id}">${SPECIES[id].name}</option>`).join('')}</select>
+        <p id="species-description" class="family-description">${SPECIES.crystal.description}</p>
         <label for="seed">Seed <span>Same seed, same plant.</span></label>
         <input id="seed" type="text" value="2026" maxlength="64" autocomplete="off" spellcheck="false" />
         <button id="plant" class="primary-button"><span>＋</span> Plant a seed <span class="shortcut">P</span></button>
@@ -46,8 +48,20 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
         <input id="daylight" type="range" min="0" max="1" step="0.05" value="0.15" />
         <div class="range-ends"><span>Night</span><span>Day</span></div>
       </section>
+      <details class="lantern-section" id="lantern-controls" open>
+        <summary class="section-label"><span>04 — FOLLOW THE LIGHT</span><span>⌄</span></summary>
+        <p class="lantern-note">Choose Move lantern above the garden, then click the soil. Plants gently lean toward the light.</p>
+        <label class="toggle-row" for="lantern"><div>Lantern <small>A warm pool of light for your garden</small></div><input id="lantern" type="checkbox" checked role="switch" /></label>
+        <label class="slider-label" for="lamp-x">Position · left / right <output id="lamp-x-value">−2.2</output></label>
+        <input id="lamp-x" type="range" min="-4" max="4" step="0.1" value="-2.2" />
+        <label class="slider-label" for="lamp-z">Position · back / front <output id="lamp-z-value">1.8</output></label>
+        <input id="lamp-z" type="range" min="-4" max="4" step="0.1" value="1.8" />
+        <label class="slider-label" for="response">Light response <output id="response-value">65%</output></label>
+        <input id="response" type="range" min="0" max="1" step="0.05" value="0.65" />
+        <label class="toggle-row" for="shadows"><div>Soft shadows <small>Follow the growing, bending geometry</small></div><input id="shadows" type="checkbox" checked role="switch" /></label>
+      </details>
       <section class="specimen-section" aria-label="Selected plant">
-        <div class="section-label"><span>04 — UNDER THE SURFACE</span></div>
+        <div class="section-label"><span>05 — UNDER THE SURFACE</span></div>
         <div id="specimen" class="specimen"></div>
       </section>
       <div class="sidebar-bottom"><span>BUILT FROM RULES, ROOTED IN LIGHT.</span><small>Kartik Patel & Safa Akbar</small></div>
@@ -57,6 +71,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
       <div id="viewport" tabindex="0" role="application" aria-label="3D garden. Click the ground or press P to plant. Drag to orbit; scroll to zoom.">
         <div id="loading">Preparing the garden…</div>
         <div class="scene-caption"><span class="scene-cross">＋</span><span>SEED → SPROUT → STEM → BRANCHES → LEAVES</span></div>
+        <div class="scene-actions" role="group" aria-label="Ground click action"><button id="mode-plant" aria-pressed="true">＋ Plant seeds</button><button id="mode-lantern" aria-pressed="false">☼ Move lantern</button></div>
         <div id="tooltip" class="ground-tooltip" hidden>Plant here ＋</div>
         <div id="notice" class="notice" role="status" aria-live="polite"></div>
         <div class="viewport-tools"><span><i class="mouse-icon"></i> Click to plant</span><span>Drag to explore</span><span>Scroll to zoom</span><button id="camera-home" class="quiet-button" title="Return camera to the initial view">↺ View</button></div>
@@ -65,7 +80,8 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
       <div class="garden-strip"><div><span class="status-dot"></span><strong id="plant-count">0 / 5</strong><span>plants in your garden</span></div><div class="garden-actions"><button id="finish" class="secondary-button" disabled>Finish garden ↗</button><button id="clear" class="quiet-button">Clear garden <span>↺</span></button></div></div>
       <div class="plant-list" id="plant-list" aria-label="Plants in this garden"></div>
       <details class="lab" id="lab"><summary><span>↗ &nbsp; Performance lab</span><span class="lab-metrics"><b id="fps">—</b> FPS <span>·</span> <b id="draw-calls">—</b> DRAW CALLS</span></summary><div class="lab-body">
-        <p>Measure 1 → 3 → 5 plants with bloom, one light per plant, and your current wind/daylight settings. Ten seconds of growth and warm-up, then eight seconds of measured frames per level. This replaces the current garden; the maximum stays at five.</p>
+        <p>Measure 1 → 3 → 5 plants with bloom, colored plant lights, and your current wind, daylight, lantern, and shadow settings. Each level gets 10 seconds of growth/warm-up and 8 seconds of measured frames. This replaces the garden; the maximum stays at five.</p>
+        <label for="workload" class="workload-label">Plant workload <select id="workload"><option value="mixed">Mixed families</option><option value="tree">Glowing Tree stress</option></select></label>
         <div class="lab-actions"><button id="benchmark" class="secondary-button">Run stress test</button><button id="download" class="quiet-button" disabled>Export results ↓</button><button id="tour" class="quiet-button">150-second guided demo ↗</button><button id="stop" class="quiet-button" hidden>Stop demo / test</button></div>
         <p id="benchmark-status" role="status">Target: 60 FPS. Measurements depend on your browser, GPU, and viewport.</p>
         <div id="benchmark-results"></div>
@@ -74,11 +90,11 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
     </section>
   </main>
   <dialog id="session-menu" class="game-dialog" aria-labelledby="menu-title">
-    <div class="eyebrow">LUMINA GARDEN / ALPHA 04</div>
+    <div class="eyebrow">LUMINA GARDEN / BETA 05</div>
     <div class="menu-icon">${leafIcon}</div>
     <h2 id="menu-title">A little light.<br><em>A garden of your own.</em></h2>
-    <p>Plant a seed. Watch it grow. Shape the breeze and the light, then finish a garden that feels like yours.</p>
-    <ol class="menu-steps"><li><strong>Plant</strong><span>Click the soil. Up to five plants.</span></li><li><strong>Shape</strong><span>Adjust wind and time of day.</span></li><li><strong>Finish</strong><span>Let your plants mature, then finish or start again.</span></li></ol>
+    <p>Three plant families. A lantern to follow. Shape the breeze and the light, then finish a garden that feels like yours.</p>
+    <ol class="menu-steps"><li><strong>Plant</strong><span>Choose a family and click the soil. Up to five plants.</span></li><li><strong>Shape</strong><span>Move the lantern; watch plants lean and shadows follow.</span></li><li><strong>Finish</strong><span>Let your plants mature, then finish or start again.</span></li></ol>
     <p class="menu-controls">Drag to orbit · Scroll to zoom · P to plant</p>
     <p id="start-error" role="alert" hidden></p>
     <button id="start-garden" class="primary-button" disabled>Preparing the garden…</button>
@@ -93,7 +109,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
     <button id="restart-garden" class="primary-button">Grow another garden ↗</button>
     <button id="complete-menu" class="quiet-button">Return to menu</button>
   </dialog>
-  <dialog id="help-dialog"><button id="close-help" class="dialog-close" aria-label="Close help">×</button><div class="eyebrow">A SMALL FIELD GUIDE</div><h2>Give a seed<br>a place to grow.</h2><p>Click the soil or use <strong>Plant a seed</strong>. Over nine seconds, stems, branches, leaves, and petals emerge. The same seed always makes the same geometry. A garden holds <strong>five plants</strong>.</p><p>Adjust wind to see connected swaying, and time of day to change the atmosphere. Drag to orbit and scroll to zoom. Bloom and Plant lights reveal separate rendering layers.</p><p>When every planted seed has matured, use <strong>Finish garden</strong> to see your summary. Grow another garden to start fresh. The performance lab measures one, three, and five plants and replaces the current layout.</p><button id="help-done" class="primary-button">Back to the garden ↗</button></dialog>
+  <dialog id="help-dialog"><button id="close-help" class="dialog-close" aria-label="Close help">×</button><div class="eyebrow">A SMALL FIELD GUIDE</div><h2>Give a seed<br>a place to grow.</h2><p>Choose Crystal Bloom, Spiral Vine, or Glowing Tree, then click the soil or <strong>Plant a seed</strong>. Each grows over nine seconds. The same seed and family recreate the same geometry. Your garden holds <strong>five plants</strong>.</p><p>Choose <strong>Move lantern</strong> above the scene, then click the soil to move its warm light. Plants lean toward it as they grow and sway; their shadows follow. The position sliders offer the same control. Switch back to Plant seeds to place more plants.</p><p>Wind, time of day, bloom, plant lights, light response, and shadows can be compared independently. Drag to orbit; scroll to zoom. Once every seed has matured, <strong>Finish garden</strong> opens the summary. Restart restores all defaults. The performance lab replaces the layout with mixed-family or tree stress workloads.</p><button id="help-done" class="primary-button">Back to the garden ↗</button></dialog>
 `;
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -104,13 +120,18 @@ const lightsInput = el<HTMLInputElement>('lights');
 const plantButton = el<HTMLButtonElement>('plant');
 const windInput = el<HTMLInputElement>('wind');
 const daylightInput = el<HTMLInputElement>('daylight');
+const speciesInput = el<HTMLSelectElement>('species');
+const lanternInput = el<HTMLInputElement>('lantern');
+const shadowsInput = el<HTMLInputElement>('shadows');
+const responseInput = el<HTMLInputElement>('response');
+const lampX = el<HTMLInputElement>('lamp-x'), lampZ = el<HTMLInputElement>('lamp-z');
 const menuDialog = el<HTMLDialogElement>('session-menu');
 const completeDialog = el<HTMLDialogElement>('complete-dialog');
 for (const dialog of [menuDialog, completeDialog]) dialog.addEventListener('cancel', e => e.preventDefault());
 menuDialog.showModal();
 
-interface BenchmarkRow { plants: number; averageFps: number; p95FrameMs: number; minFps: number; drawCalls: number; triangles: number; frames: number; measuredSeconds: number }
-interface BenchmarkReport { version: string; capturedAt: string; userAgent: string; gpu: string; viewport: { width: number; height: number }; pixelRatio: number; bloom: boolean; bloomControl: number; effectiveBloomStrength: number; lightsPerPlant: number; windStrength: number; daylight: number; growthSeconds: number; targetFps: number; sampleSeconds: number; warmupSeconds: number; results: BenchmarkRow[] }
+interface BenchmarkRow { plants: number; species: SpeciesId[]; averageFps: number; p95FrameMs: number; minFps: number; drawCalls: number; triangles: number; frames: number; measuredSeconds: number }
+interface BenchmarkReport { version: string; capturedAt: string; userAgent: string; gpu: string; viewport: { width: number; height: number }; pixelRatio: number; workload: string; lantern: { enabled: boolean; x: number; z: number; response: number; shadows: boolean; shadowMapSize: number }; bloom: boolean; bloomControl: number; effectiveBloomStrength: number; lightsPerPlant: number; windStrength: number; daylight: number; growthSeconds: number; targetFps: number; sampleSeconds: number; warmupSeconds: number; results: BenchmarkRow[] }
 
 async function startGarden() {
   const canvas = document.createElement('canvas');
@@ -121,6 +142,8 @@ async function startGarden() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
   renderer.info.autoReset = false;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   canvas.setAttribute('aria-hidden', 'true');
   viewport.prepend(canvas);
   const scene = new THREE.Scene();
@@ -152,6 +175,36 @@ async function startGarden() {
   windInput.oninput = daylightInput.oninput = applyEnvironment;
   applyEnvironment();
 
+  // One shadowed spotlight keeps the moving lantern affordable (one shadow map).
+  const lantern = new THREE.SpotLight('#ffe2ae', 65, 16, 0.95, 0.8, 2);
+  lantern.shadow.mapSize.set(1024, 1024);
+  lantern.shadow.camera.near = 0.3; lantern.shadow.camera.far = 16;
+  lantern.shadow.bias = -0.00025; lantern.shadow.normalBias = 0.018;
+  scene.add(lantern, lantern.target);
+  const lanternVisual = new THREE.Group();
+  lanternVisual.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.12, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffe1a6').multiplyScalar(2) })));
+  const lanternRing = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.015, 6, 32), new THREE.MeshBasicMaterial({ color: '#dabc83' }));
+  lanternRing.rotation.x = Math.PI / 2; lanternVisual.add(lanternRing); scene.add(lanternVisual);
+  const lanternFootprint = new THREE.Mesh(new THREE.RingGeometry(0.14, 0.17, 32), new THREE.MeshBasicMaterial({ color: '#e5c78b', transparent: true, opacity: 0.7, depthWrite: false }));
+  lanternFootprint.rotation.x = -Math.PI / 2; scene.add(lanternFootprint);
+  const updateLantern = () => {
+    const [x, z] = clampLantern(Number(lampX.value), Number(lampZ.value));
+    lampX.value = x.toFixed(1); lampZ.value = z.toFixed(1);
+    lantern.position.set(x, 4.3, z);
+    lantern.target.position.set(lantern.position.x, 0, lantern.position.z);
+    lanternVisual.position.copy(lantern.position); lanternVisual.visible = lanternInput.checked;
+    lanternFootprint.position.set(lantern.position.x, 0.025, lantern.position.z); lanternFootprint.visible = lanternInput.checked;
+    lantern.intensity = lanternInput.checked ? 65 : 0;
+    lantern.castShadow = lanternInput.checked && shadowsInput.checked;
+    el('lamp-x-value').textContent = lampX.value; el('lamp-z-value').textContent = lampZ.value;
+    el('response-value').textContent = `${Math.round(Number(responseInput.value) * 100)}%`;
+  };
+  const moveLantern = (x: number, z: number) => { lampX.value = String(x); lampZ.value = String(z); updateLantern(); };
+  lampX.oninput = lampZ.oninput = responseInput.oninput = updateLantern;
+  lanternInput.onchange = shadowsInput.onchange = updateLantern;
+  speciesInput.onchange = () => { el('species-description').textContent = SPECIES[speciesInput.value as SpeciesId].description; };
+  updateLantern();
+
   const soilMaterial = new THREE.MeshStandardMaterial({ color: '#b8c9b9', roughness: 1 });
   // AI texture is optional to initialization: its provenance is documented with the asset.
   const textureURL = `${import.meta.env.BASE_URL}textures/garden-soil.png`;
@@ -162,6 +215,7 @@ async function startGarden() {
     soilMaterial.map = texture; soilMaterial.needsUpdate = true;
   }, undefined, () => { /* Ground remains functional without the optional asset. */ });
   const ground = new THREE.Mesh(new THREE.CircleGeometry(5.0, 96), soilMaterial);
+  ground.receiveShadow = true;
   ground.rotation.x = -Math.PI / 2; scene.add(ground);
   const plinth = new THREE.Mesh(new THREE.CylinderGeometry(5, 4.9, 0.33, 96), new THREE.MeshStandardMaterial({ color: '#152320', roughness: 0.94 }));
   plinth.position.y = -0.17; scene.add(plinth);
@@ -194,6 +248,7 @@ async function startGarden() {
   new ResizeObserver(resize).observe(viewport); resize();
   const plants: GrowingPlant[] = [];
   let phase: SessionPhase = 'menu', hasSession = false;
+  let inputMode: 'plant' | 'lantern' = 'plant';
   let selected: GrowingPlant | undefined;
   let elapsed = 0, lastTime = performance.now(), lastUi = 0;
   let recentFrames: number[] = [], lastCalls = 0, lastTriangles = 0;
@@ -209,28 +264,40 @@ async function startGarden() {
   const updateUi = () => {
     const full = plants.length >= MAX_PLANTS;
     plantButton.disabled = full || busy || phase !== 'active';
-    for (const id of ['benchmark', 'tour', 'clear', 'bloom', 'lights', 'glow', 'seed', 'wind', 'daylight']) el<HTMLInputElement>(id).disabled = busy || phase !== 'active';
+    for (const id of ['benchmark', 'tour', 'clear', 'bloom', 'lights', 'glow', 'seed', 'wind', 'daylight', 'species', 'lantern', 'shadows', 'response', 'lamp-x', 'lamp-z', 'mode-plant', 'mode-lantern', 'workload']) el<HTMLInputElement>(id).disabled = busy || phase !== 'active';
     el<HTMLButtonElement>('menu').disabled = busy || phase !== 'active';
     el<HTMLButtonElement>('finish').disabled = busy || phase !== 'active' || !canFinish(plants.map(p => p.progress));
     el('session-status').textContent = !plants.length ? 'A quiet place to begin.' : plants.some(p => p.progress < 1) ? 'A little more life, unfolding.' : 'Your garden is in bloom.';
     el('plant-count').textContent = `${plants.length} / ${MAX_PLANTS}`;
-    el('plant-list').innerHTML = plants.length ? plants.map((plant, i) => `<button class="plant-card ${selected === plant ? 'selected' : ''}" data-index="${i}" aria-label="Inspect plant ${i + 1}" aria-pressed="${selected === plant}"><span class="plant-number">0${i + 1}</span><span class="plant-color" style="--plant-color:hsl(${plant.blueprint.hue * 360} 60% 65%)">${leafIcon}</span><span><strong>Lumina ${String(i + 1).padStart(2, '0')}</strong><small>${growthStage(plant.progress)}</small></span><span class="plant-card-progress">${Math.round(plant.progress * 100)}<small>%</small></span></button>`).join('') : '<p class="empty-garden">An open patch of possibility. Plant your first seed.</p>';
+    const focusedCard = (document.activeElement as HTMLElement)?.closest<HTMLElement>('.plant-card')?.dataset.index;
+    el('plant-list').innerHTML = plants.length ? plants.map((plant, i) => `<button class="plant-card ${selected === plant ? 'selected' : ''}" data-index="${i}" aria-label="Inspect plant ${i + 1}" aria-pressed="${selected === plant}"><span class="plant-number">0${i + 1}</span><span class="plant-color" style="--plant-color:hsl(${plant.blueprint.hue * 360} 60% 65%)">${leafIcon}</span><span><strong>${SPECIES[plant.blueprint.species].name}</strong><small>${growthStage(plant.progress)}</small></span><span class="plant-card-progress">${Math.round(plant.progress * 100)}<small>%</small></span></button>`).join('') : '<p class="empty-garden">An open patch of possibility. Plant your first seed.</p>';
+    if (focusedCard !== undefined) el('plant-list').querySelector<HTMLElement>(`[data-index="${focusedCard}"]`)?.focus({ preventScroll: true });
     if (selected) {
       const bp = selected.blueprint;
-      el('specimen').innerHTML = `<div class="specimen-title"><strong>Lumina ${String(plants.indexOf(selected) + 1).padStart(2, '0')}</strong><span>${growthStage(selected.progress)}</span></div><div class="growth-track"><i style="width:${selected.progress * 100}%"></i></div><dl><div><dt>Seed hash</dt><dd>${bp.seed}</dd></div><div><dt>Height</dt><dd>${bp.height.toFixed(2)} units</dd></div><div><dt>Branches / leaves</dt><dd>${bp.branchCount} / ${bp.leaves.length}</dd></div><div><dt>Growth</dt><dd>${Math.round(selected.progress * 100)}%</dd></div></dl>`;
+      el('specimen').innerHTML = `<div class="specimen-title"><strong>${SPECIES[bp.species].name}</strong><span>${growthStage(selected.progress)}</span></div><div class="growth-track"><i style="width:${selected.progress * 100}%"></i></div><dl><div><dt>Seed hash</dt><dd>${bp.seed}</dd></div><div><dt>Height</dt><dd>${bp.height.toFixed(2)} units</dd></div><div><dt>Branches / leaves</dt><dd>${bp.branchCount} / ${bp.leaves.length}</dd></div><div><dt>Growth</dt><dd>${Math.round(selected.progress * 100)}%</dd></div></dl>`;
     } else el('specimen').innerHTML = '<p>Plant a seed to inspect the rules that make it unique.</p>';
     if (recentFrames.length) el('fps').textContent = String(Math.round(1000 / (recentFrames.reduce((a, b) => a + b, 0) / recentFrames.length)));
     el('draw-calls').textContent = String(lastCalls);
   };
+  const setInputMode = (mode: 'plant' | 'lantern') => {
+    inputMode = mode;
+    el('mode-plant').setAttribute('aria-pressed', String(mode === 'plant'));
+    el('mode-lantern').setAttribute('aria-pressed', String(mode === 'lantern'));
+    el('tooltip').textContent = mode === 'plant' ? 'Plant here ＋' : 'Move lantern here ☼';
+    (cursor.material as THREE.MeshBasicMaterial).color.set(mode === 'plant' ? '#b7e4a5' : '#e5c78b');
+    cursor.visible = false; el('tooltip').hidden = true;
+  };
+  el('mode-plant').onclick = () => setInputMode('plant');
+  el('mode-lantern').onclick = () => setInputMode('lantern');
   el('plant-list').onclick = e => {
     const card = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-index]');
     if (card) { selected = plants[Number(card.dataset.index)]; updateUi(); }
   };
   const isOpen = (p: THREE.Vector3) => p.length() <= 4.4 && !plants.some(plant => plant.group.position.distanceTo(p) < 1.2);
-  const addPlant = (p: THREE.Vector3, seed: string, mature = false) => {
+  const addPlant = (p: THREE.Vector3, seed: string, mature = false, species: SpeciesId = speciesInput.value as SpeciesId) => {
     if (plants.length >= MAX_PLANTS) { notify('Five plants is a full garden. Clear it to start again.'); return false; }
     if (!isOpen(p)) { notify('Give your seed a little more room to grow.'); return false; }
-    const plant = new GrowingPlant(hashSeed(seed), p, elapsed - (mature ? GROWTH_SECONDS : 0));
+    const plant = new GrowingPlant(hashSeed(seed), p, elapsed - (mature ? GROWTH_SECONDS : 0), species);
     plants.push(plant); scene.add(plant.group); selected = plant;
     updateUi(); return true;
   };
@@ -240,6 +307,7 @@ async function startGarden() {
   };
   const plantNext = () => {
     if (busy || phase !== 'active') return;
+    setInputMode('plant');
     const seed = seedInput.value.trim();
     if (!seed) { notify('Enter a seed first. A number or a word works.'); seedInput.focus(); return; }
     const pos = GARDEN_POSITIONS.map(p => new THREE.Vector3(...p)).find(isOpen);
@@ -254,6 +322,10 @@ async function startGarden() {
     if (busy) return;
     clearGarden(); phase = 'active'; hasSession = true;
     seedInput.value = '2026'; windInput.value = '0.35'; daylightInput.value = '0.15';
+    speciesInput.value = 'crystal'; el('species-description').textContent = SPECIES.crystal.description;
+    el<HTMLSelectElement>('workload').value = 'mixed';
+    lanternInput.checked = true; shadowsInput.checked = true; responseInput.value = '0.65';
+    moveLantern(-2.2, 1.8); setInputMode('plant');
     bloomInput.checked = true; bloom.enabled = true; lightsInput.checked = true; bloom.strength = 0.65;
     el<HTMLInputElement>('glow').value = '0.65'; el('glow-value').textContent = '0.65';
     clearTimeout(noticeTimer); el('notice').classList.remove('visible');
@@ -274,7 +346,7 @@ async function startGarden() {
   el('finish').onclick = () => {
     if (busy || phase !== 'active' || !canFinish(plants.map(p => p.progress))) return;
     phase = 'complete'; cursor.visible = false; el('tooltip').hidden = true; updateUi();
-    el('garden-summary').innerHTML = `<p>${plants.length} ${plants.length === 1 ? 'plant' : 'plants'}, fully grown. A small world shaped by your choices.</p><dl><div><dt>Branches / leaves</dt><dd>${plants.reduce((n, p) => n + p.blueprint.branchCount, 0)} / ${plants.reduce((n, p) => n + p.blueprint.leaves.length, 0)}</dd></div><div><dt>Atmosphere</dt><dd>${el('daylight-value').textContent} · ${el('wind-value').textContent} wind</dd></div></dl><p class="summary-seeds">Seed hashes: ${plants.map(p => p.blueprint.seed).join(' · ')}</p>`;
+    el('garden-summary').innerHTML = `<p>${plants.length} ${plants.length === 1 ? 'plant' : 'plants'}, fully grown. A small world shaped by your choices.</p><dl><div><dt>Families</dt><dd>${new Set(plants.map(p => p.blueprint.species)).size} / 3</dd></div><div><dt>Branches / leaves</dt><dd>${plants.reduce((n, p) => n + p.blueprint.branchCount, 0)} / ${plants.reduce((n, p) => n + p.blueprint.leaves.length, 0)}</dd></div><div><dt>Atmosphere</dt><dd>${el('daylight-value').textContent} · ${el('wind-value').textContent} wind</dd></div><div><dt>Lantern response</dt><dd>${lanternInput.checked ? el('response-value').textContent : 'Off'} · shadows ${lantern.castShadow ? 'on' : 'off'}</dd></div></dl><p class="summary-seeds">${plants.map(p => `${SPECIES[p.blueprint.species].name}: ${p.blueprint.seed}`).join(' · ')}</p>`;
     completeDialog.showModal();
   };
   bloomInput.onchange = () => { bloom.enabled = bloomInput.checked; };
@@ -294,12 +366,15 @@ async function startGarden() {
     down = null;
     if (busy || phase !== 'active') return;
     const p = groundPoint(e), seed = seedInput.value.trim();
+    if (p && inputMode === 'lantern') {
+      moveLantern(p.x, p.z); notify(lanternInput.checked ? 'Lantern moved. Watch the plants lean toward its light.' : 'Lantern position set. Turn Lantern on to see its effect.'); return;
+    }
     if (!seed) { notify('Enter a seed before planting.'); return; }
     if (p && addPlant(p, seed)) { advanceSeed(); notify('Seed planted. Sprout → stem → branches → leaves.'); }
   });
   canvas.addEventListener('pointermove', e => {
     if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) down.dragged = true;
-    const p = groundPoint(e), valid = p && isOpen(p) && plants.length < MAX_PLANTS && !busy && phase === 'active';
+    const p = groundPoint(e), valid = p && (inputMode === 'lantern' || isOpen(p) && plants.length < MAX_PLANTS) && !busy && phase === 'active';
     cursor.visible = Boolean(valid);
     el('tooltip').hidden = !valid;
     canvas.style.cursor = valid ? 'crosshair' : 'grab';
@@ -332,11 +407,12 @@ async function startGarden() {
   const runBenchmark = async (signal: AbortSignal) => {
     bloomInput.checked = true; bloom.enabled = true; lightsInput.checked = true;
     bloom.strength = 0.65; el<HTMLInputElement>('glow').value = '0.65'; el('glow-value').textContent = '0.65';
-    benchmarkReport = { version: '0.2.0-alpha', capturedAt: new Date().toISOString(), userAgent: navigator.userAgent, gpu, viewport: { width: canvas.clientWidth, height: canvas.clientHeight }, pixelRatio: renderer.getPixelRatio(), bloom: true, bloomControl: 0.65, effectiveBloomStrength: 0.65 * (1 - Number(daylightInput.value) * 0.7), lightsPerPlant: 1, windStrength: Number(windInput.value), daylight: Number(daylightInput.value), growthSeconds: GROWTH_SECONDS, targetFps: 60, sampleSeconds: 8, warmupSeconds: 10, results: [] };
+    const workload = el<HTMLSelectElement>('workload').value;
+    benchmarkReport = { version: '0.3.0-beta', capturedAt: new Date().toISOString(), userAgent: navigator.userAgent, gpu, viewport: { width: canvas.clientWidth, height: canvas.clientHeight }, pixelRatio: renderer.getPixelRatio(), workload, lantern: { enabled: lanternInput.checked, x: lantern.position.x, z: lantern.position.z, response: Number(responseInput.value), shadows: lantern.castShadow, shadowMapSize: 1024 }, bloom: true, bloomControl: 0.65, effectiveBloomStrength: 0.65 * (1 - Number(daylightInput.value) * 0.7), lightsPerPlant: 1, windStrength: Number(windInput.value), daylight: Number(daylightInput.value), growthSeconds: GROWTH_SECONDS, targetFps: 60, sampleSeconds: 8, warmupSeconds: 10, results: [] };
     el<HTMLButtonElement>('download').disabled = true; renderResults();
     for (const count of [1, 3, 5]) {
       clearGarden();
-      for (let i = 0; i < count; i++) addPlant(new THREE.Vector3(...GARDEN_POSITIONS[i]), String(2026 + i));
+      for (let i = 0; i < count; i++) addPlant(new THREE.Vector3(...GARDEN_POSITIONS[i]), String(2026 + i), false, workload === 'tree' ? 'tree' : SPECIES_IDS[i % SPECIES_IDS.length]);
       el('benchmark-status').textContent = `${count} plant${count > 1 ? 's' : ''}: growing and warming up for 10 seconds…`;
       await wait(10000, signal);
       benchmarkSamples = [];
@@ -346,7 +422,7 @@ async function startGarden() {
       if (!samples.length) throw new Error('No visible frames were measured. Keep this browser tab visible during the test.');
       const sorted = [...samples].sort((a, b) => a - b);
       const ms = samples.reduce((a, b) => a + b, 0);
-      benchmarkReport.results.push({ plants: count, averageFps: samples.length / ms * 1000, p95FrameMs: sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))], minFps: 1000 / Math.max(...samples), drawCalls: lastCalls, triangles: lastTriangles, frames: samples.length, measuredSeconds: ms / 1000 });
+      benchmarkReport.results.push({ plants: count, species: plants.map(p => p.blueprint.species), averageFps: samples.length / ms * 1000, p95FrameMs: sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))], minFps: 1000 / Math.max(...samples), drawCalls: lastCalls, triangles: lastTriangles, frames: samples.length, measuredSeconds: ms / 1000 });
       renderResults();
     }
     el<HTMLButtonElement>('download').disabled = false;
@@ -372,7 +448,7 @@ async function startGarden() {
     lastTime = performance.now(); recentFrames = [];
   });
   const chapters = [
-    { at: 0, title: 'A garden grown from rules.', text: 'LuminaGarden · Kartik Patel & Safa Akbar. Alpha 04: a complete garden loop with seeded geometry, growth, connected wind animation, day/night, and glow.' },
+    { at: 0, title: 'A garden grown from rules.', text: 'LuminaGarden · Kartik Patel & Safa Akbar. Beta 05 connects three plant families, growth, wind, a movable lantern, light response, and soft shadows in one complete garden loop.' },
     { at: 10, title: '01 / A seed takes root.', text: 'One seed becomes a sprout. Fourteen stem segments extend from their bases in sequence; the whole plant is never scaled as a single object.' },
     { at: 20, title: 'Branches first. Leaves next.', text: 'Branch angles follow a golden-angle distribution. Length, height, branch count, leaf placement, and color vary inside constrained ranges.' },
     { at: 30, title: '02 / Same rules, different seeds.', text: 'A second seed produces a different height, structure, and hue. Entering the same seed again reproduces the same geometry.' },
@@ -383,7 +459,7 @@ async function startGarden() {
     { at: 77, title: '04 / Measure the real scene.', text: 'The stress test compares one, three, and five plants. Bloom stays enabled and each plant has its own point light. The maximum is five plants.' },
     { at: 96, title: 'One → three → five plants.', text: 'Each level gets ten seconds for growth and shader warm-up, followed by eight seconds of measured animation frames. The live lab shows the actual results.' },
     { at: 115, title: 'Five plants. Five colored lights.', text: 'This is the requested workload limit. Frame time and draw calls expose the cost of bloom and additional lights. Results are specific to this GPU and viewport.' },
-    { at: 138, title: 'A complete garden experience.', text: 'The alpha adds a start menu, completion/restart loop, shared wind deformation, and day/night controls. Movable-light bending, more species, and shadows remain for the final.' },
+    { at: 138, title: 'A connected garden experience.', text: 'The beta integrates three families, lantern-driven bending, wind, shadows, and day/night. The five-plant limit and start/grow/finish/restart loop remain intact.' },
   ];
   const runTour = async () => {
     if (busy || phase !== 'active') return;
@@ -394,8 +470,8 @@ async function startGarden() {
     bloom.enabled = true; bloomInput.checked = true; lightsInput.checked = true;
     try {
       await wait(10000, signal); addPlant(new THREE.Vector3(...GARDEN_POSITIONS[0]), '2026');
-      await wait(20000, signal); addPlant(new THREE.Vector3(...GARDEN_POSITIONS[1]), '2027');
-      await wait(12000, signal); addPlant(new THREE.Vector3(...GARDEN_POSITIONS[2]), '2028');
+      await wait(20000, signal); addPlant(new THREE.Vector3(...GARDEN_POSITIONS[1]), '2027', false, 'tree');
+      await wait(12000, signal); addPlant(new THREE.Vector3(...GARDEN_POSITIONS[2]), '2028', false, 'vine');
       await wait(10000, signal); bloom.enabled = false; bloomInput.checked = false;
       await wait(9000, signal); bloom.enabled = true; bloomInput.checked = true;
       await wait(8000, signal); lightsInput.checked = false;
@@ -417,7 +493,8 @@ async function startGarden() {
       if (frameMs > 0) { recentFrames.push(frameMs); if (recentFrames.length > 120) recentFrames.shift(); benchmarkSamples?.push(frameMs); }
     }
     const daylight = Number(daylightInput.value);
-    plants.forEach(p => p.update(elapsed, lightsInput.checked, GROWTH_SECONDS, Number(windInput.value), daylight));
+    const lightResponse = { x: lantern.position.x, z: lantern.position.z, strength: lanternInput.checked ? Number(responseInput.value) : 0 };
+    plants.forEach(p => p.update(elapsed, lightsInput.checked, GROWTH_SECONDS, Number(windInput.value), daylight, lightResponse));
     bloom.strength = Number(el<HTMLInputElement>('glow').value) * (1 - daylight * 0.7);
     controls.update(); renderer.info.reset(); composer.render();
     lastCalls = renderer.info.render.calls; lastTriangles = renderer.info.render.triangles;
@@ -425,7 +502,7 @@ async function startGarden() {
       const seconds = (now - tourStart) / 1000;
       const index = chapters.findLastIndex(c => c.at <= seconds);
       if (index !== tourIndex) {
-        tourIndex = index; el('demo-chapter').textContent = `LUMINA GARDEN / ALPHA 04 · ${String(index + 1).padStart(2, '0')} / ${chapters.length}`;
+        tourIndex = index; el('demo-chapter').textContent = `LUMINA GARDEN / BETA 05 · ${String(index + 1).padStart(2, '0')} / ${chapters.length}`;
         el('demo-title').textContent = chapters[index].title; el('demo-text').textContent = chapters[index].text;
       }
       el('demo-progress').style.width = `${Math.min(100, seconds / 150 * 100)}%`;
@@ -441,6 +518,11 @@ async function startGarden() {
   Object.defineProperty(window, '__lumina', { value: {
     get plantCount() { return plants.length; },
     get phase() { return phase; },
+    get version() { return '0.3.0-beta'; },
+    get species() { return plants.map(p => p.blueprint.species); },
+    get inputMode() { return inputMode; },
+    get lantern() { return { x: lantern.position.x, z: lantern.position.z, enabled: lanternInput.checked, shadows: lantern.castShadow }; },
+    get lightResponses() { return plants.map(p => p.lightResponse); },
     get windStrength() { return Number(windInput.value); },
     get daylight() { return Number(daylightInput.value); },
     get elapsed() { return elapsed; },

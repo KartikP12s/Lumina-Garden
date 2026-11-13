@@ -1,0 +1,22 @@
+{
+  "capturedAt": "2026-11-13T19:09:34.684Z",
+  "unitTests": 10,
+  "browserTests": 9,
+  "shaderErrors": [],
+  "fullLoopVerified": true,
+  "workloads": [
+    "mixed",
+    "tree"
+  ],
+  "finalReset": {
+    "version": "0.3.0-beta",
+    "phase": "active",
+    "plants": 0,
+    "lantern": {
+      "x": -2.2,
+      "z": 1.8,
+      "enabled": true,
+      "shadows": true
+    }
+  }
+}

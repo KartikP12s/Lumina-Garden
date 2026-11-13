@@ -1,7 +1,10 @@
-"""Generate the plain 2-page report and a 4-slide PPTX/PDF with speaker notes.
+"""Generate the NeurIPS report and a 4-slide PPTX/PDF with speaker notes.
+
+The report has 2 main pages plus references and requires Tectonic/pdflatex.
 
 Install scripts/requirements-docs.txt in a virtual environment first.
-Sources: docs/alpha/{production-plan,release-notes,benchmark-results,deployment}.json.
+Report source: docs/alpha/latex/Assignment-4-Report.tex and schedule.tex.
+Slide/evidence sources: docs/alpha JSON files and editable speaker notes.
 """
 from pathlib import Path
 from io import BytesIO
@@ -41,58 +44,10 @@ def para(text, style):
 
 
 def create_report():
-    output = DOCS / 'Assignment-4-Report.pdf'
-    body = ParagraphStyle('body', fontName='Helvetica', fontSize=9.1, leading=12, spaceAfter=5)
-    small = ParagraphStyle('small', parent=body, fontSize=8, leading=10.4, spaceAfter=4)
-    cell = ParagraphStyle('cell', parent=small, fontSize=8, leading=10.4, spaceAfter=0)
-    heading = ParagraphStyle('heading', parent=body, fontName='Helvetica-Bold', fontSize=11.5, leading=15, spaceBefore=7, spaceAfter=5)
-    title = ParagraphStyle('title', parent=heading, fontSize=17, leading=21, spaceBefore=0, spaceAfter=6)
-    story = [para('LuminaGarden - Assignment 4: Alpha & Production Plan', title),
-             para(f"Kartik Patel | Safa Akbar | {RELEASE['date']} | {RELEASE['version']}", small),
-             para('Alpha checkpoint: October 29-November 1. The complete garden loop, coherent wind, and day/night are integrated. Start empty, grow 1-5 plants, finish once all are mature, and restart. The existing seeded geometry, staged growth, colored point lights, and bloom remain the core.', body),
-             para('Weekly development schedule', heading),
-             para(PLAN['calendar_status'], small)]
-    data = [[para(x, cell) for x in ['Week / dates', 'Engineering tasks', 'Asset tasks', 'Integration / acceptance']]]
-    for row in PLAN['weeks']:
-        data.append([para(row[k], cell) for k in ['week', 'engineering', 'assets', 'integration']])
-    table = Table(data, colWidths=[60, 158, 124, 186], repeatRows=1, hAlign='LEFT')
-    table.setStyle(TableStyle([
-        ('VALIGN', (0, 0), (-1, -1), 'TOP'), ('GRID', (0, 0), (-1, -1), 0.4, colors.HexColor('#aab2a9')),
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#e9ede7')),
-        ('BACKGROUND', (0, -1), (-1, -1), colors.HexColor('#f0f2ed')),
-        ('LEFTPADDING', (0, 0), (-1, -1), 6), ('RIGHTPADDING', (0, 0), (-1, -1), 6),
-        ('TOPPADDING', (0, 0), (-1, -1), 6), ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-    ]))
-    story += [table, Spacer(1, 7), para(PLAN['proposed_ownership'], small),
-              para('Scope control: feature freeze December 6. December 7-13 is exclusively for fixes, documentation, and polish. Defer unstable optional features before the freeze; no new features or feature assets in the buffer.', body),
-              para('Playable alpha and source', heading),
-              Paragraph(f'Playable project: <link href="{URL}" color="#1f4d3b">{URL}</link>', body),
-              para('Production alpha verified at this URL.' if DEPLOY['verified_alpha'] else DEPLOY['status'], small),
-              Paragraph(f'Public source / README: <link href="{REPO}" color="#1f4d3b">{REPO}</link>', body),
-              para('Run locally: npm ci; npm run dev. Production: npm run build; npm run preview. Node.js 22.12+ and desktop WebGL2 required. README contains build instructions.', small),
-              PageBreak(), para('Release notes - changes since Assignment 3', title)]
-    for label, key in [('New features', 'new_features'), ('Bug fixes', 'bug_fixes'), ('Known issues and limits', 'known_issues')]:
-        story.append(para(label, heading))
-        story += [para('- ' + item, body) for item in RELEASE[key]]
-    story += [para('Validation and measured performance', heading),
-              para('Seven unit tests and six Chrome browser tests pass. Checks cover staged growth, seed replay, five-plant bounds, the full session loop, pause/resume, moving light anchors, daylight controls, repeated reset/resource bounds, camera drags, diagnostic cancellation, and WebGL2 failure.', body),
-              para(METRICS + '.', body),
-              para(f"Measured on Apple M2, Chrome {re.search(r'Chrome/([0-9.]+)', BENCH['userAgent']).group(1)}, {BENCH['viewport']['width']} x {BENCH['viewport']['height']} canvas, DPR {BENCH['pixelRatio']}; wind {BENCH['windStrength']:.0%}, daylight {BENCH['daylight']:.0%}, bloom control {BENCH.get('bloomControl', .65):.2f}. Each level: 10s growth/warm-up + 8s measured RAF intervals. Slowest recorded frame: {WORST:.1f} ms. Averages near 60 FPS do not establish headroom or performance on other GPUs. These are frame intervals, not GPU timings. Raw evidence: docs/alpha/benchmark-results.json.", small)]
-    def footer(c, doc):
-        c.setFont('Helvetica', 8); c.setFillColor(colors.HexColor('#555555'))
-        c.drawString(42, 24, 'LuminaGarden | Assignment 4 | Tentative final: December 14, 2026')
-        c.drawRightString(570, 24, f'{doc.page}/2')
-    SimpleDocTemplate(str(output), pagesize=(612, 792), leftMargin=42, rightMargin=42, topMargin=36, bottomMargin=40, title='LuminaGarden - Assignment 4', author='Kartik Patel; Safa Akbar').build(story, onFirstPage=footer, onLaterPages=footer)
-    with fitz.open(output) as pdf:
-        if len(pdf) != 2:
-            raise RuntimeError(f'The report must be at most 2 pages; generated {len(pdf)}.')
-    rows = '\n'.join('| ' + ' | '.join(row[k] for k in ['week', 'engineering', 'assets', 'integration']) + ' |' for row in PLAN['weeks'])
-    text = f"# Assignment 4 - LuminaGarden Alpha\n\nKartik Patel | Safa Akbar | {RELEASE['date']}\n\n## Weekly development plan\n\n{PLAN['calendar_status']}\n\n| Week / dates | Engineering | Assets | Integration / acceptance |\n| --- | --- | --- | --- |\n{rows}\n\n{PLAN['proposed_ownership']}\n\n## Release notes\n"
-    for label, key in [('New features', 'new_features'), ('Bug fixes', 'bug_fixes'), ('Known issues', 'known_issues')]:
-        text += f'\n### {label}\n\n' + '\n'.join('- ' + item for item in RELEASE[key]) + '\n'
-    text += f'\n## Validation\n\n7 unit tests and 6 Chrome browser tests pass. {METRICS}. Slowest frame: {WORST:.1f} ms. Evidence: docs/alpha/benchmark-results.json. One browser/GPU and five plants do not validate the original 15–20-plant target.\n\n## Links\n\nPlayable project: {URL}\n\n{DEPLOY["status"]}\n\nSource / README: {REPO}\n'
-    (DOCS / 'Assignment-4-Report.md').write_text(text)
-    print('Created report (2 pages).')
+    """Keep report regeneration on the official NeurIPS LaTeX template."""
+    import subprocess
+    import sys
+    subprocess.run([sys.executable, str(ROOT / 'scripts/build-neurips-report.py')], check=True)
 
 
 class Deck:

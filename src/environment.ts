@@ -11,3 +11,17 @@ export function environmentAt(daylight: number) {
   const day = Math.max(0, Math.min(1, daylight));
   return { day, hemisphere: 1.1 + day * 2.2, sun: 0.65 + day * 3.0, fog: 0.055 - day * 0.025 };
 }
+
+export function clampLantern(x: number, z: number): [number, number] {
+  const radius = Math.hypot(x, z);
+  const scale = radius > 4 ? 4 / radius : 1;
+  return [x * scale, z * scale];
+}
+
+/** Bounded artistic light response; coefficients compose with the wind field. */
+export function lightBendAt(plantX: number, plantZ: number, lampX: number, lampZ: number, strength: number): [number, number] {
+  const dx = lampX - plantX, dz = lampZ - plantZ, distance = Math.hypot(dx, dz);
+  if (distance < 0.001) return [0, 0];
+  const gain = Math.max(0, Math.min(1, strength)) * 0.065 * Math.max(0, 1 - distance / 10);
+  return [dx / distance * gain, dz / distance * gain];
+}

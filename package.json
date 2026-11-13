@@ -1,9 +1,9 @@
 {
   "name": "lumina-garden",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "LuminaGarden alpha: a complete garden loop with seeded growth, connected wind, and day/night lighting.",
+  "description": "LuminaGarden beta: three procedural plant families responding to wind, a movable lantern, and shared dynamic shadows.",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
@@ -12,7 +12,10 @@
     "test:browser": "playwright test",
     "record:demo": "node scripts/record-demo.mjs",
     "report": "python3 scripts/create-report.py",
-    "report:alpha": "python3 scripts/create-alpha-deliverables.py"
+    "report:alpha": "python3 scripts/create-alpha-deliverables.py",
+    "report:alpha:pdf": "python3 scripts/build-neurips-report.py",
+    "report:beta": "python3 scripts/build-beta-report.py",
+    "capture:beta": "node scripts/capture-beta.mjs"
   },
   "dependencies": {
     "three": "0.180.0"

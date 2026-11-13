@@ -36,7 +36,7 @@ try {
   await page.waitForFunction(() => Boolean(window.__lumina));
   await page.locator('#start-garden').click();
   await page.waitForTimeout(2000);
-  await page.screenshot({ path: 'docs/alpha/recording-preview.png', fullPage: true });
+  await page.screenshot({ path: 'docs/beta/recording-preview.png', fullPage: true });
   console.log('Garden loaded; capturing a real click and nine-second growth.');
   await page.locator('#clear').click();
   await page.locator('#seed').fill('2026');
@@ -59,13 +59,13 @@ try {
   await page.waitForFunction(() => !window.__lumina.busy, { timeout: 10000 });
   const report = await page.evaluate(() => window.__lumina.benchmark);
   if (!report || report.results.length !== 3) throw new Error('Incomplete benchmark');
-  await writeFile('docs/alpha/benchmark-results.json', JSON.stringify(report, null, 2) + '\n');
+  await writeFile(`docs/beta/benchmark-${report.workload || 'mixed'}.json`, JSON.stringify(report, null, 2) + '\n');
   await writeFile(path.join(output, 'browser-errors.json'), JSON.stringify(errors, null, 2) + '\n');
   const video = page.video();
   await context.close(); context = undefined;
   const recorded = await video.path();
-  await rename(recorded, path.join(output, 'LuminaGarden-Assignment3-Demo.webm'));
-  console.log('Saved artifacts/LuminaGarden-Assignment3-Demo.webm and docs/alpha/benchmark-results.json');
+  await rename(recorded, path.join(output, 'LuminaGarden-Beta-Demo.webm'));
+  console.log('Saved artifacts/LuminaGarden-Beta-Demo.webm and the selected workload under docs/beta/');
   console.log(JSON.stringify(report.results, null, 2));
   if (errors.length) throw new Error(`Browser errors were recorded: ${errors.join('; ')}`);
 } finally {

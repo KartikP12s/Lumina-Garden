@@ -1,0 +1,19 @@
+{
+  "version": "0.3.0-beta",
+  "date": "November 13, 2026",
+  "quick_review": "First pillar: procedural generation. The alpha proved repeatable seeded plants with bounded structure/color and nine-second staged growth. The beta retains that pipeline and expands it to three structurally distinct families, with a hard maximum of five rendered plants.",
+  "secondary_integration": "Second pillar: animation. A bounded, smoothed lantern-response coefficient composes with wind in one plant-space height field after instance placement. Growing and mature stems, leaves, petals, and flower centers use that same field; their normals, colored-light anchors, and shadow-depth geometry follow it. The existing start → active → finish → restart loop now carries family selection, lantern position/response, wind, time of day, and shadow settings through to the completion summary and resets all defaults on restart. Rendering reinforces the interaction with a movable warm spotlight, one matching shadow map, and day-aware emission/bloom.",
+  "new_features": [
+    "Movable lantern with two position sliders or an explicit ground-click mode; plants gently lean toward it during and after growth. Response strength can be adjusted or disabled independently.",
+    "Crystal Bloom, Spiral Vine, and Glowing Tree use distinct trunk/branch/leaf rules. Mixed-family gardens share the same growth, wind, light-response, and rendering pipeline; same seed plus family reproduces the blueprint.",
+    "One 1024px soft-shadow spotlight uses custom depth materials with the same deformation as visible geometry. Lantern and shadows can be toggled for comparison.",
+    "Coherent family palettes, a warm lantern marker, persistent controls beside the viewport, keyboard-focus-preserving plant cards, family-aware inspection, and completion summaries.",
+    "Performance lab adds mixed-family and Glowing Tree stress workloads. Exports identify species, lantern/shadow settings, alpha/beta version, viewport, GPU/browser, frame times, and draw calls."
+  ],
+  "known_issues": [
+    "Wind/light response is a stylized geometric bend, not biological simulation or length-preserving physics. Foliage can overlap; no inter-plant collision response is implemented.",
+    "Finite 1024px shadow-map resolution can alias fine leaf edges. More shadow samples/maps would cost performance; the beta uses one shadowed spotlight.",
+    "Only the requested five-plant workload is validated. Assignment 2's original 15–20-plant goal is not established, and a 60Hz frame cap hides spare GPU headroom.",
+    "The garden is session-only and requires desktop WebGL2. Cross-GPU and additional-browser coverage remain scheduled; current captured results are not a universal 60 FPS guarantee."
+  ]
+}

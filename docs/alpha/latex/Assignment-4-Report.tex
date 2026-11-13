@@ -1,0 +1,145 @@
+\documentclass{article}
+\usepackage[preprint,nonatbib]{neurips_2026}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\urlstyle{same}
+\input{measurements.tex}
+\input{schedule.tex}
+
+\title{LuminaGarden: Growth, Wind, and Glow\\Assignment 4 Alpha and Production Plan}
+\author{Kartik Patel\\Student ID: \texttt{khp76}\And Safa Akbar\\Student ID: \texttt{Sa2550}}
+\hypersetup{pdftitle={LuminaGarden - Assignment 4},pdfauthor={Kartik Patel; Safa Akbar}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+LuminaGarden combines procedural generation, animation, and rendering in an
+interactive desktop-WebGL garden. Seeded rules define varied plants; staged
+reveals and a shared wind field animate attached parts. Emission, colored
+lights, and bloom create bioluminescence. The alpha adds start/active/completed
+states, environment controls, and restart for up to five plants. We present
+related work, the method, measured limitations, and a production plan targeting
+a tentative December 14, 2026 submission.
+\end{abstract}
+
+\section{Related work}
+L-systems describe plant structure using rewriting rules~\cite{abop}; our system
+uses a bounded seeded generator without a full grammar. Sousa's GPU vegetation
+animation~\cite{sousa} motivates efficient bending; our alpha simplifies motion
+to one shared height field without inertia or detailed flutter. Three.js supplies
+instancing and bloom~\cite{instancing,bloom}. We integrate these established
+techniques with staged growth and direct user controls.
+
+\section{Proposed method and implemented alpha}
+\textbf{Geometry and growth.} A seed deterministically selects height, color,
+5--8 branches, and 3--5 leaves per branch. Branches follow a perturbed golden-angle
+distribution. Fourteen trunk segments extend from their bases; branches, leaves,
+and petals follow their own windows within a nine-second growth animation.
+For overall progress $p$ and a part's start/end $(a,b)$, local reveal is
+\[
+  u=\operatorname{clamp}\!\left(\frac{p-a}{b-a},0,1\right),\qquad
+  g=u^2(3-2u).
+\]
+Thus $g$ is zero before that part's turn and one after it finishes, with eased
+transitions. Instanced stems, leaves, and petals share geometry~\cite{instancing}.
+
+\textbf{Wind and lighting.} After instance placement, every organ uses the same
+plant-space field: $(x',z')=(x,z)+(k_x(t),k_z(t))\max(y,0)^2$. Wind strength and
+a seed-derived phase control the coefficients; roots stay anchored. Normals use
+the inverse-transpose deformation Jacobian, and point-light anchors use the same
+analytic field on the CPU. Mature plants update wind uniforms without uploading
+all organ matrices. Leaf emission varies along the vein and tip. One colored
+point light per plant illuminates soil; bloom adds a screen-space halo~\cite{bloom}.
+Day/night changes lighting/fog and attenuates emission/bloom to avoid washout.
+
+\textbf{Loop and next steps.} Menu $\rightarrow$ planting/environment
+$\rightarrow$ completion $\rightarrow$ restart is implemented. Finish requires
+one or more plants with all growth complete; restart releases resources and
+restores defaults. Planned extensions are profiling, movable-light bending,
+plant families, and budgeted shadows. AI assisted code/shaders and provided the
+bundled soil texture; the runtime is procedural.
+
+\newpage
+\section{Weekly development plan}
+The final date is \textbf{tentatively December 14, 2026}. The alpha checkpoint
+is October 29--November 1. Freeze features December 6; reserve the last week
+exclusively for fixes, documentation, and polish.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{0.65in}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Week} & \textbf{Engineering} & \textbf{Assets} & \textbf{Integration / acceptance}\\
+\midrule
+\ScheduleRows
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Kartik leads generation/wind/profiling; Safa leads UI/environment/assets/docs.
+Both handle integration and regression review. Defer unstable work before the
+freeze; add no features or feature assets in the buffer.
+
+\section{Release notes and validation}
+\textbf{New since Assignment 3:} menu/active/completed states, guarded
+finish/restart, pause/resume, wind during/after growth, day/night, environment-aware
+glow, and benchmark exports with environment settings. The five-plant cap,
+seeded growth, colored lights, and bloom remain integrated.
+
+\textbf{Bug fixes:} returning a camera drag to its starting point no longer
+plants accidentally; pointer cancellation clears pending placement. Daylight
+glow washout was corrected, and conflicting diagnostic/completion inputs are guarded.
+
+\textbf{Validation.} Seven unit and six Chrome tests passed, covering 300 seeds,
+growth, the session loop, input guards, wind/light anchors, reset/resource bounds,
+cancellation, and WebGL2 failure. On October 29, the alpha measured
+\AlphaFps{} FPS at 1/3/5 plants, with \AlphaCalls{} total draw calls and
+\AlphaPninetyfive{} ms p95 frame times. The test used Apple M2/Chrome
+\AlphaChrome{}, a \AlphaViewport{} canvas, DPR~\AlphaDpr{}, wind
+\AlphaWind{}\%, daylight \AlphaDaylight{}\%, bloom control \AlphaBloom{},
+and one light per plant. Each level had 10 seconds of growth/warm-up and
+8 seconds of animation-frame sampling. The slowest frame was \AlphaWorst{} ms;
+averages near 60 FPS do not establish GPU headroom or guarantee every frame.
+
+\textbf{Known issues:} wind is not length-preserving physics; foliage can overlap.
+Refresh clears the session. Desktop WebGL2 and one GPU/browser are covered;
+the original 15--20-plant target remains unvalidated. More species, light bending,
+and shadows are scheduled. Evidence: \texttt{docs/alpha/benchmark-results.json}.
+
+\textbf{Playable alpha:} \url{https://lumina-garden-zeta.vercel.app/}\\
+\textbf{Public source/README:} \url{https://github.com/KartikP12s/Lumina-Garden}\\
+\textbf{Local build:} \texttt{npm ci; npm run dev}, or
+\texttt{npm run build; npm run preview}; Node.js 22.12+ and desktop WebGL2.
+
+\clearpage
+\begin{thebibliography}{4}
+\raggedright
+\bibitem{abop}
+Przemyslaw Prusinkiewicz and Aristid Lindenmayer.
+\textit{The Algorithmic Beauty of Plants}. Springer-Verlag, 1990.
+\url{https://algorithmicbotany.org/papers/abop/abop.pdf}.
+
+\bibitem{sousa}
+Tiago Sousa. Vegetation Procedural Animation and Shading in Crysis.
+In \textit{GPU Gems 3}, chapter 16. NVIDIA.
+\url{https://developer.nvidia.com/gpugems/gpugems3/part-iii-rendering/chapter-16-vegetation-procedural-animation-and-shading-crysis}.
+
+\bibitem{instancing}
+Three.js contributors. \textit{InstancedMesh documentation}.
+\url{https://threejs.org/docs/pages/InstancedMesh.html}.
+Accessed October 31, 2026.
+
+\bibitem{bloom}
+Three.js contributors. \textit{UnrealBloomPass documentation}.
+\url{https://threejs.org/docs/pages/UnrealBloomPass.html}.
+Accessed October 31, 2026.
+\end{thebibliography}
+\end{document}

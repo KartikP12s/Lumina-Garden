@@ -1,0 +1,31 @@
+{
+  "target_submission": "December 14, 2026 (tentative, per team)",
+  "current_sprint": "November 13–15: integrate and validate lantern response, all three families, shared shadows, and the beta loop; deploy and deliver the beta report.",
+  "ownership": "Kartik: generation, animation/shaders, profiling. Safa: UI/environment, asset review, documentation. Both: integration and regression review.",
+  "weeks": [
+    {
+      "dates": "Nov 16–22",
+      "engineering": "Stress rapid light/slider/reset input; profile an additional browser/GPU; tune bending transitions and shadow bias.",
+      "assets": "Review all three silhouettes, palettes, soil repetition, and lantern readability in day/night.",
+      "integration": "Exercise mixed five-plant gardens through the full loop; record cross-browser results."
+    },
+    {
+      "dates": "Nov 23–29",
+      "engineering": "Refine controls and secondary animation; optional leaf-detail motion only if profiling leaves budget. Test long sessions/resource cleanup.",
+      "assets": "Resolve material, fine-leaf, shadow-edge, and UI inconsistencies; retain asset provenance.",
+      "integration": "Combine retained refinements with all families, growth, wind, lantern response, and restart; defer unstable extras."
+    },
+    {
+      "dates": "Nov 30–Dec 6",
+      "engineering": "Optimize full-frame cost, fix priority defects, and freeze feature work on Dec 6.",
+      "assets": "Finalize existing textures, palettes, and control labels.",
+      "integration": "Publish and validate release candidate; rehearse final walkthrough and complete README/build checks."
+    },
+    {
+      "dates": "Dec 7–13 / BUFFER",
+      "engineering": "Bug fixes and regression checks only. No new features.",
+      "assets": "Polish existing assets/UI only; prepare final screenshots and documentation.",
+      "integration": "Verify live build, source/build links, final report, and demo. Submit Dec 14 (tentative). No new feature assets."
+    }
+  ]
+}

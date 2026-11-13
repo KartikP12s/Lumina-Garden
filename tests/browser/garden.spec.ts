@@ -112,6 +112,7 @@ test('wind moves light anchors, zero wind is still, and day/night updates live',
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto('/');
   await page.locator('#start-garden').click();
+  await page.locator('#response').evaluate((input: HTMLInputElement) => { input.value = '0'; input.dispatchEvent(new Event('input')); });
   await page.locator('#plant').click();
   const slider = async (id: string, value: string) => page.locator(id).evaluate((input: HTMLInputElement, v) => { input.value = v; input.dispatchEvent(new Event('input', { bubbles: true })); }, value);
   await slider('#wind', '0');

@@ -1,0 +1,107 @@
+\documentclass{article}
+\usepackage[preprint,nonatbib]{neurips_2026}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs,tabularx,array}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\input{measurements.tex}
+\input{schedule.tex}
+\title{LuminaGarden Beta Build\\Assignment 5: Advanced Feature Integration}
+\author{Kartik Patel\\Student ID: \texttt{khp76}\And Safa Akbar\\Student ID: \texttt{Sa2550}}
+\hypersetup{pdftitle={LuminaGarden - Assignment 5 Beta Report},pdfauthor={Kartik Patel; Safa Akbar}}
+\begin{document}
+\maketitle
+\begin{abstract}
+LuminaGarden's beta integrates seeded plant generation, light-responsive
+animation, and shared shadows across three families. The start/active/end loop
+connects movable lighting with growth, wind, and day/night. We report changes,
+measured performance, known issues, and the remaining production plan. The
+garden is capped at five plants.
+\end{abstract}
+
+\section{Quick review: first pillar and achievements}
+\textbf{First pillar: procedural generation.} The alpha proved repeatable
+seeded geometry and nine-second staged growth. The beta extends it to
+Crystal Bloom, Spiral Vine, and Glowing Tree; seed plus family reproduces
+the same blueprint.
+
+\section{Secondary pillar integration}
+\textbf{Second pillar: animation.} Smoothed lantern response composes with wind
+in a shared plant-space height field after instance placement: all organs bend
+coherently while growth continues; roots stay anchored. Normals, colored-light
+anchors, and custom shadow-depth materials use the matching field, connecting
+\textbf{rendering} to that motion.
+
+Family selection and ground-click/slider light movement affect the same garden.
+The alpha loop remains menu $\rightarrow$ creation $\rightarrow$ mature-garden
+summary $\rightarrow$ restart/menu. The summary records diversity and
+light/environment settings; restart clears resources and restores defaults.
+All new controls respect the completion, five-plant, and diagnostic guards.
+
+\section{Beta release notes: new features since alpha}
+\textbf{New features:} movable lantern and response strength; explicit click
+modes; curled vine trunks, forked tree crowns, and distinct organs; one 1024px
+soft-shadow spotlight; shared palettes/materials and lantern marker; persistent
+controls; family-aware cards/summary; mixed-family/tree stress workloads with
+species/environment exports. Wind, day/night, and glow remain integrated.
+The documented offline AI soil texture is retained; no runtime AI is required.
+
+\href{https://github.com/KartikP12s/Lumina-Garden/tree/main/docs/beta/evidence}{Screenshot comparisons are included with the source}:
+the same plants under left/right lantern positions and shadows on/off.
+
+\textbf{Known issues and optimization.} Light/wind bending does not preserve
+lengths; foliage can overlap. Shadow resolution can alias fine leaves. Gardens
+are not saved; desktop WebGL2 is required. Cross-GPU/browser coverage and GPU
+headroom analysis remain scheduled.
+
+\newpage
+\section{Remaining weekly production schedule}
+\textbf{Current sprint, November 13--15:} the beta integration and validation
+are complete; publish the build and report. Final submission remains
+\textbf{tentatively December 14, 2026}. Feature development may continue until
+December 6. The final week is exclusively for fixes, documentation, and polish.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{0.65in}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Week} & \textbf{Engineering} & \textbf{Assets} & \textbf{Integration / acceptance}\\
+\midrule
+\BetaSchedule
+\bottomrule
+\end{tabularx}
+\end{center}
+Kartik leads generation/animation/profiling; Safa leads UI/environment/assets/docs.
+Both handle integration and regression review. Defer unstable extras before
+the freeze; add no features or feature assets in the buffer.
+
+\section{Stability and performance check}
+\BetaUnitTests{} unit and \BetaBrowserTests{} Chrome browser tests passed:
+repeatable/bounded families, the full loop, light response during growth,
+shadow/lantern toggles, ground-click modes, pause/resume, resets/resource bounds,
+the five-plant cap, diagnostic guards, and WebGL2 failure. No browser/shader
+errors or crashes were observed in the captured walkthrough and stress tests.
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Workload} & \textbf{Plants} & \textbf{Avg FPS} & \textbf{p95 ms} & \textbf{Draw calls}\\
+\midrule
+\BetaResults
+\bottomrule
+\end{tabular}
+\end{center}
+Measured \BetaDate{} on Apple M2/Chrome \BetaChrome{}, \BetaViewport{},
+DPR~\BetaDpr{}. Wind 70\%, daylight 15\%, lantern response 65\%, bloom control
+0.65, lantern and shadows enabled. Each level: 10s growth/warm-up plus 8s of
+animation-frame samples. Slowest frame: \BetaWorst{} ms.
+\BetaPerformanceConclusion{} The original 15--20-plant goal is not validated.
+A 60Hz cap hides headroom; these are frame intervals, not
+GPU timings. Evidence: \texttt{docs/beta/benchmark-*.json}.
+
+\textbf{Playable beta:} \url{https://lumina-garden-zeta.vercel.app/}\\
+\BetaDeploymentStatus\\
+\textbf{Updated public source/README:} \url{https://github.com/KartikP12s/Lumina-Garden}\\
+\textbf{Build:} \texttt{npm ci; npm run dev}; production:
+\texttt{npm run build; npm run preview}. Node.js 22.12+ and desktop WebGL2.
+\end{document}

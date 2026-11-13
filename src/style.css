@@ -1,6 +1,25 @@
 :root { font-family: 'DM Sans', sans-serif; color: #d5ddd4; background: #09110f; font-synthesis: none; --muted: #798a7d; --line: #27352d; --green: #b8dba4; }
 * { box-sizing: border-box; }
 body { margin: 0; }
+select { font: inherit; color: #d7e5cd; background: #142117; border: 1px solid #3b5035; border-radius: 5px; padding: 9px 10px; width: 100%; }
+.topbar { position: sticky; top: 0; z-index: 10; background: #09110ff5; }
+.sidebar { position: sticky; top: 86px; max-height: calc(100vh - 86px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #42513b transparent; }
+.species-label { display: block; font-size: 10px; color: #aabd9e; margin-bottom: 8px; }
+.family-description { margin: 8px 0 17px; color: #819875; font-size: 9px; line-height: 1.6; }
+.lantern-section { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 20px; }
+.lantern-section summary { cursor: pointer; list-style: none; }
+.lantern-section summary::-webkit-details-marker { display: none; }
+.lantern-note { color: #809773; font-size: 10px; line-height: 1.7; margin: 0 0 12px; }
+.lantern-section .slider-label { margin-top: 17px; }
+.scene-actions { position: absolute; top: 13px; right: 13px; display: flex; border: 1px solid #425c39; border-radius: 5px; overflow: hidden; background: #102014e8; }
+.scene-actions button { padding: 8px 11px; border: 0; border-radius: 0; background: transparent; color: #91a983; font-size: 10px; }
+.scene-actions button[aria-pressed=true] { color: #e2efd5; background: #334d29; }
+.scene-actions button#mode-lantern[aria-pressed=true] { color: #f3e1b7; background: #51432a; }
+.workload-label { display: flex; align-items: center; gap: 15px; color: #99b18c; font-size: 10px; margin-bottom: 14px; }
+.workload-label select { width: auto; font-size: 11px; padding: 7px 10px; }
+.demo-mode .scene-actions { display: none; }
+@media(max-width: 1050px) { .scene-caption { display: none !important; } }
+@media(max-width: 680px) { .sidebar { position: static; max-height: none; overflow: visible; } .lantern-section { grid-column: 1 / -1; } .topbar { position: static; } }
 button, input { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: 0.4; }
