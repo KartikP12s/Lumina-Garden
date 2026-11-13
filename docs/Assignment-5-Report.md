@@ -61,7 +61,7 @@ Environment: ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version);
 
 Playable beta: https://lumina-garden-zeta.vercel.app/
 
-Beta implemented and tested locally; hosted beta verification pending.
+Production beta verified through the full start/grow/finish/restart loop on Vercel.
 
 Updated public source / README: https://github.com/KartikP12s/Lumina-Garden
 

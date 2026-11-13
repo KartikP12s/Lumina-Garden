@@ -1,6 +1,18 @@
 {
   "url": "https://lumina-garden-zeta.vercel.app/",
   "version": "0.3.0-beta",
-  "verified_beta": false,
-  "status": "Beta implemented and tested locally; hosted beta verification pending."
+  "verified_beta": true,
+  "status": "Production beta verified through the full start/grow/finish/restart loop on Vercel.",
+  "verified_at": "2026-11-13T19:26:51.770Z",
+  "source_commit": "480460091772f6e93b2bee5069f2116fecad29f2",
+  "repository": "https://github.com/KartikP12s/Lumina-Garden",
+  "repository_public": true,
+  "checks": [
+    "Production URL responds with beta 0.3.0-beta and the start menu.",
+    "All three families grow and follow lantern movement in opposite directions without regenerating seeds.",
+    "Wind, day/night, and shadow toggles operate with the same growing garden.",
+    "Mature-garden summary and restart clear all plants and restore beta defaults.",
+    "Five-plant cap and lantern-only ground-click mode remain enforced."
+  ],
+  "browser_errors": []
 }
