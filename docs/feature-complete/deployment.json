@@ -1,6 +1,19 @@
 {
   "url": "https://lumina-garden-zeta.vercel.app/",
   "version": "0.4.0-feature-complete",
-  "verified_feature_complete": false,
-  "status": "Feature-complete build tested locally; hosted release verification pending."
+  "generatorVersion": "2",
+  "verified_feature_complete": true,
+  "status": "Hosted feature-complete build verified through within-family variation, immersive controls, and the complete garden loop.",
+  "verified_at": "2026-11-23T04:48:25.138Z",
+  "source_commit": "cb821016c35c4046393e3ffcb9cfcf0ab4281969",
+  "repository": "https://github.com/KartikP12s/Lumina-Garden",
+  "repository_public": true,
+  "checks": [
+    "Live version 0.4.0-feature-complete, full-screen canvas, hidden advanced tools, and safe selector keyboard input verified.",
+    "Three distinct same-family forms retain their seeds and share working light response, wind, day/night, and shadow controls.",
+    "Maturation, completion, restart/defaults, five-plant cap, and lantern-only ground clicking verified.",
+    "Compact 390x844 layout, drawer closing, and planting verified without page overflow."
+  ],
+  "browser_errors": [],
+  "note": "Engineering deployment checks only. No peer study subjects or feedback are claimed."
 }

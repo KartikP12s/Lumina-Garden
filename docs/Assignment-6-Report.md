@@ -66,7 +66,7 @@ Mixed/tree 1/3/5-plant averages: 60.0 FPS; maximum p95: 16.8ms. Captured Novembe
 
 Playable build: https://lumina-garden-zeta.vercel.app/
 
-Feature-complete build tested locally; hosted release verification pending.
+Hosted feature-complete build verified through within-family variation, immersive controls, and the complete garden loop.
 
 Public source/README: https://github.com/KartikP12s/Lumina-Garden
 
@@ -76,4 +76,3 @@ The PDF is two pages total. After entering five actual eligible sessions and 3â€
 
 - Only 0/5 completed eligible classmate sessions recorded.
 - Record 3â€“5 specific Assignment 7 actions linked to actual subject evidence.
-- Verify the hosted feature-complete release.

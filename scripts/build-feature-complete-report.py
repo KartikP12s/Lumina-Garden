@@ -146,7 +146,7 @@ def build(final=False):
             excerpt=remarks if len(remarks)<=90 else remarks[:87].rsplit(' ',1)[0]+'...'
             display_rating=lambda key: 'N/A' if row[key].lower() in ['n/a','not_observed'] else row[key]
             cells=[row['subject_id'],display_rating(RATINGS[0]),display_rating(RATINGS[1]),display_rating(RATINGS[2]),excerpt]
-        else: cells=[row['subject_id'],'--','--','--','Not collected / not eligible as completed.']
+        else: cells=[row['subject_id'],'--','--','--','Pending session.' if not row.get('completed') else 'Not counted as eligible complete.']
         table.append(' & '.join(tex(c) for c in cells)+r'\\')
     text+='\\newcommand{\\SubjectRows}{%\n'+'\n'.join(table[:5])+'\n}\n'
     if actions:
