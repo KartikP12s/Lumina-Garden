@@ -1,0 +1,91 @@
+\documentclass{article}
+\usepackage[preprint,nonatbib]{neurips_2026}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs,tabularx,array,microtype}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\input{evidence.tex}
+\title{LuminaGarden Feature Complete\\Assignment 6: Peer Playtesting}
+\author{Kartik Patel\\Student ID: \texttt{khp76}\And Safa Akbar\\Student ID: \texttt{Sa2550}}
+\hypersetup{pdftitle={LuminaGarden Assignment 6 Report},pdfauthor={Kartik Patel; Safa Akbar}}
+\begin{document}
+\maketitle
+\noindent\textbf{\SubmissionState.} The feature-freeze build addresses professor
+feedback through larger within-family shape diversity and a full-screen UI.
+
+\section{Release notes since Assignment 5}
+\textbf{Final feature integrations.} Each family now has three structural
+forms: Crystal Bloom (Spire/Rosette/Fan), Spiral Vine (Corkscrew/Arch/Cascade),
+and Glowing Tree (Canopy/Column/Windswept). Seeded height, crown width,
+trunk lean/curvature, branch density/arrangement, leaves, and flowers vary
+within each form. Generator v2 changes beta geometry; replay stays deterministic
+within this version.
+
+\textbf{Immersive UI.} A full-screen garden and compact plant/lantern dock
+replace the dashboard. Closable Garden tools holds detailed settings,
+inspection, and diagnostics. Onboarding and mode hints explain the objective,
+five-plant cap, nine-second growth, lantern movement, and finishing. The
+menu/active/summary/restart loop remains intact.
+
+\textbf{Scope and assets.} Wind/day-night, lantern response, instancing,
+emission/bloom, colored lights, and matching shadows remain integrated.
+The AI soil texture, procedural geometry, and UI are bundled with provenance.
+No runtime AI/audio is required. Conditional leaf-detail motion is cut;
+previously deferred LLM naming, persistence, and 15--20 plants remain out of scope.
+
+\textbf{Known issues.} Foliage can intersect; bending is stylized. Fine
+shadows alias; bright glow can obscure detail. Gardens are session-only.
+Desktop WebGL2 is required; cross-device observations remain pending.
+
+\section{Weekly schedule and feature freeze}
+\textbf{Freeze baseline: v0.4.0-feature-complete, November 22, 2026.}
+Only fixes, optimization, documentation, and polish follow this release.
+Final submission remains tentatively December 14.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{0.64in}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Week} & \textbf{Engineering / existing assets} & \textbf{Integration / evidence}\\
+\midrule
+\FreezeSchedule
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Playable build:} \url{https://lumina-garden-zeta.vercel.app/}\\
+\textbf{Public source/README:} \url{https://github.com/KartikP12s/Lumina-Garden}
+
+\newpage
+\section{User study}
+\textbf{Methodology.} Recruit five outside-group classmates. Give only the
+premise; let onboarding explain controls. Observe think-aloud exploration
+without guidance; log timestamps, failures, lag/glitches, and stuck-only
+assistance. Ask the same eight questions afterward. Record anonymous codes,
+device/browser, first-seed time, unaided tasks, and ratings. Keep one frozen build.
+
+\textbf{Subject feedback.} \StudySummary
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lrrr>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Subject} & \textbf{Controls} & \textbf{Diversity} & \textbf{Immersion} & \textbf{Feedback / observations}\\
+\midrule
+\SubjectRows
+\bottomrule
+\end{tabularx}
+\end{center}
+Ratings are out of 10; N/A means not observed. Condensed comments/actions link to full responses,
+timestamped notes, and the action register in \texttt{docs/feature-complete/}.
+
+\textbf{Assignment 7 action items.} \StudyActions
+
+\section{Engineering validation and performance}
+\ValidationSummary{}
+
+\PerformanceContext{} Raw measurements: \texttt{docs/feature-complete/benchmark-*.json}.
+
+\textbf{Study materials and build.} \DeploymentStatus{} Run instructions are in
+README (Node.js 22.12+/WebGL2). Questions/protocol, CSV sheets, and action register
+are under \texttt{docs/feature-complete/}; printable kit:
+\texttt{docs/Assignment-6-Playtest-Kit.pdf}. Rebuild with \texttt{--final} after
+five eligible sessions and 3--5 evidence-linked actions.
+\end{document}

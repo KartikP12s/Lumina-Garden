@@ -1,3 +1,38 @@
+# Assignment 6 — feature-complete submission
+
+- **Playable build:** https://lumina-garden-zeta.vercel.app/
+  - Version `0.4.0-feature-complete`; [verification](feature-complete/deployment.json).
+- **Public source / README:** https://github.com/KartikP12s/Lumina-Garden
+- **Report:** [Assignment-6-Report.pdf](Assignment-6-Report.pdf), **two pages total**;
+  [expanded reading copy](Assignment-6-Report.md).
+- **Group:** Kartik Patel (**khp76**) and Safa Akbar (**Sa2550**).
+- **Playtest handout:** [Assignment-6-Playtest-Kit.pdf](Assignment-6-Playtest-Kit.pdf).
+- **Questions / protocol:** [feedback questions](feature-complete/FEEDBACK-QUESTIONS.md)
+  and [testing protocol](feature-complete/PLAYTEST-PROTOCOL.md).
+- **Responses / notes:** `feature-complete/playtest-responses.csv` (P01–P05 blank)
+  and `feature-complete/playtest-observations.csv`.
+- **Assignment 7 actions:** `feature-complete/playtest-action-items.json`.
+- **Checklist / scope:** [requirement status](feature-complete/CHECKLIST.md)
+  and [feature-freeze scope](feature-complete/SCOPE-MATRIX.md).
+
+**Study pending: 0/5 classmates. The report is a draft, not ready to submit yet.**
+The team will conduct the actual peer sessions. Do not explain the controls;
+let onboarding work, observe think-aloud play, take timestamped notes, and ask
+the same questions afterward. Participants must be classmates outside the group.
+
+After collecting five real eligible sessions, enter the answers and choose
+3–5 specific Assignment 7 fixes supported by subject observations. Run
+`scripts/build-feature-complete-report.py --final` with the README's document
+environment. It checks actual session fields, eligibility, ratings, evidence
+links, deployment, and the two-page limit. Automated QA is not peer-study data.
+
+The feature freeze applies to this Assignment 6 baseline. No new mechanics,
+rendering pipelines, AI integrations, major architecture, or UI features are
+planned after it. Remaining work is fixes, optimization, documentation, and
+polish. December 7–13 remains the final buffer; December 14 is tentative.
+
+---
+
 # Assignment 5 - Beta submission
 
 - **Playable beta:** https://lumina-garden-zeta.vercel.app/

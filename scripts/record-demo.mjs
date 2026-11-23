@@ -36,18 +36,22 @@ try {
   await page.waitForFunction(() => Boolean(window.__lumina));
   await page.locator('#start-garden').click();
   await page.waitForTimeout(2000);
-  await page.screenshot({ path: 'docs/beta/recording-preview.png', fullPage: true });
+  await page.screenshot({ path: 'docs/feature-complete/recording-preview.png', fullPage: true });
   console.log('Garden loaded; capturing a real click and nine-second growth.');
+  await page.locator('#open-tools').click();
   await page.locator('#clear').click();
   await page.locator('#seed').fill('2026');
+  await page.locator('#close-tools').click();
   const bounds = await page.locator('#viewport canvas').boundingBox();
   if (!bounds) throw new Error('Garden canvas missing');
   await page.mouse.move(bounds.x + bounds.width * 0.5, bounds.y + bounds.height * 0.61);
   await page.waitForTimeout(1500);
   await page.mouse.click(bounds.x + bounds.width * 0.5, bounds.y + bounds.height * 0.61);
   await page.waitForTimeout(9500);
+  await page.locator('#open-tools').click();
   await page.locator('#lab summary').click();
   await page.locator('#tour').click();
+  await page.locator('#close-tools').click();
   await page.evaluate(() => window.scrollTo(0, 0));
   console.log('Guided demo running: 150 seconds, with explanation overlays and 1/3/5-plant stress test.');
   for (let i = 0; i < 15; i++) {
@@ -59,13 +63,13 @@ try {
   await page.waitForFunction(() => !window.__lumina.busy, { timeout: 10000 });
   const report = await page.evaluate(() => window.__lumina.benchmark);
   if (!report || report.results.length !== 3) throw new Error('Incomplete benchmark');
-  await writeFile(`docs/beta/benchmark-${report.workload || 'mixed'}.json`, JSON.stringify(report, null, 2) + '\n');
+  await writeFile(`docs/feature-complete/benchmark-${report.workload || 'mixed'}.json`, JSON.stringify(report, null, 2) + '\n');
   await writeFile(path.join(output, 'browser-errors.json'), JSON.stringify(errors, null, 2) + '\n');
   const video = page.video();
   await context.close(); context = undefined;
   const recorded = await video.path();
-  await rename(recorded, path.join(output, 'LuminaGarden-Beta-Demo.webm'));
-  console.log('Saved artifacts/LuminaGarden-Beta-Demo.webm and the selected workload under docs/beta/');
+  await rename(recorded, path.join(output, 'LuminaGarden-Feature-Complete-Demo.webm'));
+  console.log('Saved artifacts/LuminaGarden-Feature-Complete-Demo.webm and the selected workload under docs/feature-complete/');
   console.log(JSON.stringify(report.results, null, 2));
   if (errors.length) throw new Error(`Browser errors were recorded: ${errors.join('; ')}`);
 } finally {

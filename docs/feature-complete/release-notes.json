@@ -1,0 +1,19 @@
+{
+  "version": "0.4.0-feature-complete",
+  "date": "November 22, 2026",
+  "generator_version": "2",
+  "freeze": "This Assignment 6 release is the feature-freeze baseline. No new gameplay, rendering pipeline, AI integration, major architecture, or UI feature is scheduled after it. Remaining work is playtest-led bug fixing, optimization, documentation, and polish.",
+  "new_features": [
+    "Addressed professor feedback on plant variety: each family now has three distinct structural forms, with continuous seeded variation in height, crown width, trunk curvature/lean, branch density/arrangement, leaf proportions, and flower size/count. Crystal Bloom: Spire/Rosette/Fan; Spiral Vine: Corkscrew/Arch/Cascade; Glowing Tree: Canopy/Column/Windswept.",
+    "Addressed professor feedback on immersion: the 3D garden fills the screen. A compact planting/lantern dock and small status/header replace the permanent dashboard. Breeze, daylight, seed replay, lighting, plant inspection, and diagnostics are in a closable Garden tools drawer.",
+    "Final onboarding explains the creative objective, five-plant limit, nine-second growth, lantern interaction, and completion rule. Mode-specific hints, a keyboard-closeable drawer, readable controls, and compact-screen layout are integrated.",
+    "Retained the complete menu → active garden → mature-garden summary → restart loop, seeded replay, instanced organs, emission/bloom, point lights, wind/day-night, lantern response, and matching shadows. The five-plant cap applies to every input/demo/benchmark path."
+  ],
+  "scope_and_assets": "All retained feature mechanics are integrated. The existing offline AI soil texture, generated plant/stone geometry, lantern marker, final UI, and documented provenance are bundled. No audio or runtime AI is required by this retained scope. Optional leaf-detail motion from the beta plan is cut at the freeze; the previously deferred LLM naming, persistence, and 15–20-plant expansion remain out of scope. Generator v2 changes beta seed geometry; seed + family replay is deterministic within this version.",
+  "known_issues": [
+    "Broad crowns and neighboring leaves can intersect; no foliage collision is implemented. Wind/light bending is stylized and does not preserve segment lengths.",
+    "Finite 1024px shadows may alias fine edges; bright emissive regions can lose detail under bloom. These are visual-polish targets, not new rendering features.",
+    "Gardens are session-only. Desktop WebGL2/hardware acceleration is required. Small-screen layout is checked, but universal mobile support is not claimed.",
+    "The five-plant limit does not validate the original 15–20-plant workload. Current measurements cover the recorded GPU/browser/viewport only. Classmate feedback and cross-device observations are pending."
+  ]
+}

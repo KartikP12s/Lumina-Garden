@@ -1,9 +1,9 @@
 {
   "name": "lumina-garden",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
-  "description": "LuminaGarden beta: three procedural plant families responding to wind, a movable lantern, and shared dynamic shadows.",
+  "description": "LuminaGarden feature-complete: diverse seeded silhouettes, immersive full-screen garden, and integrated light-response animation.",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
@@ -15,7 +15,9 @@
     "report:alpha": "python3 scripts/create-alpha-deliverables.py",
     "report:alpha:pdf": "python3 scripts/build-neurips-report.py",
     "report:beta": "python3 scripts/build-beta-report.py",
-    "capture:beta": "node scripts/capture-beta.mjs"
+    "capture:beta": "node scripts/capture-beta.mjs",
+    "report:feature-complete": "python3 scripts/build-feature-complete-report.py",
+    "capture:feature-complete": "node --import tsx scripts/capture-feature-complete.mjs"
   },
   "dependencies": {
     "three": "0.180.0"

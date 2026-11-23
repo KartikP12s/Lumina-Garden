@@ -1,0 +1,19 @@
+{
+  "capturedAt": "2026-11-23T01:32:00.919Z",
+  "unitTests": 12,
+  "browserTests": 12,
+  "fullLoopVerified": true,
+  "errors": [],
+  "workloads": [
+    "mixed",
+    "tree"
+  ],
+  "formComparisons": 3,
+  "finalState": {
+    "version": "0.4.0-feature-complete",
+    "phase": "active",
+    "plants": 1
+  },
+  "peerStudySubjects": 0,
+  "note": "Automated checks and screenshots are engineering evidence, not classmate playtesting."
+}

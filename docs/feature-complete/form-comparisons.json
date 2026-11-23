@@ -1,0 +1,96 @@
+{
+  "version": "0.4.0-feature-complete",
+  "generatorVersion": "2",
+  "comparisonSettings": {
+    "wind": 0,
+    "lightResponse": 0,
+    "daylight": 0.35,
+    "bloom": false
+  },
+  "comparisons": [
+    {
+      "family": "crystal",
+      "plants": [
+        {
+          "input": "0",
+          "seedHash": 890022063,
+          "form": "Rosette",
+          "height": 1.7894211670150981
+        },
+        {
+          "input": "1",
+          "seedHash": 873244444,
+          "form": "Fan",
+          "height": 1.9922566720983013
+        },
+        {
+          "input": "4",
+          "seedHash": 822911587,
+          "form": "Spire",
+          "height": 2.926965387351811
+        }
+      ],
+      "actualForms": [
+        "Rosette",
+        "Fan",
+        "Spire"
+      ]
+    },
+    {
+      "family": "vine",
+      "plants": [
+        {
+          "input": "0",
+          "seedHash": 890022063,
+          "form": "Arch",
+          "height": 2.553073867224157
+        },
+        {
+          "input": "1",
+          "seedHash": 873244444,
+          "form": "Cascade",
+          "height": 2.1045575617114083
+        },
+        {
+          "input": "4",
+          "seedHash": 822911587,
+          "form": "Corkscrew",
+          "height": 2.9962067341897636
+        }
+      ],
+      "actualForms": [
+        "Arch",
+        "Cascade",
+        "Corkscrew"
+      ]
+    },
+    {
+      "family": "tree",
+      "plants": [
+        {
+          "input": "0",
+          "seedHash": 890022063,
+          "form": "Column",
+          "height": 3.415189633821137
+        },
+        {
+          "input": "1",
+          "seedHash": 873244444,
+          "form": "Windswept",
+          "height": 2.2045575617114084
+        },
+        {
+          "input": "4",
+          "seedHash": 822911587,
+          "form": "Canopy",
+          "height": 2.150045836297795
+        }
+      ],
+      "actualForms": [
+        "Column",
+        "Windswept",
+        "Canopy"
+      ]
+    }
+  ]
+}

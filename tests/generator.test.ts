@@ -10,11 +10,11 @@ test('a seed reproduces the entire geometry; different seeds produce variation',
 test('many seeds produce finite geometry within the declared bounds', () => {
   for (let seed = 0; seed < 300; seed++) {
     const p = generatePlant(seed);
-    assert.ok(p.height >= 1.85 && p.height <= 2.90);
-    assert.ok(p.branchCount >= 5 && p.branchCount <= 8);
+    assert.ok(p.height >= 1.30 && p.height <= 3.50);
+    assert.ok(p.branchCount >= 4 && p.branchCount <= 11);
     assert.ok(p.hue >= 0.35 && p.hue <= 0.78);
-    assert.equal(p.stems.length, 14 + p.branchCount * 5);
-    assert.ok(p.leaves.length >= p.branchCount * 3 && p.leaves.length <= p.branchCount * 5);
+    assert.ok(p.stems.length >= 14 && p.stems.length <= 200);
+    assert.ok(p.leaves.length >= p.branchCount * 3 && p.leaves.length <= p.branchCount * 6);
     for (const s of p.stems) {
       assert.ok([...s.from, ...s.to, s.radius, s.start, s.end].every(Number.isFinite));
       assert.ok(s.radius > 0 && s.end > s.start && s.start >= 0 && s.end <= 1);

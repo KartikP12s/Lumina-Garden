@@ -20,6 +20,7 @@ test('three growing families respond to one movable lantern and keep their seeds
   await page.waitForTimeout(900);
   expect(await page.evaluate(() => (window as any).__lumina.lightResponses.every((p: number[]) => p[0] < 0))).toBe(true);
   expect(await page.evaluate(() => (window as any).__lumina.seeds)).toEqual(seeds);
+  if (!await page.locator('#garden-tools').isVisible()) await page.locator('#open-tools').click();
   await page.locator('#shadows').uncheck(); await page.waitForTimeout(100);
   expect(await page.evaluate(() => (window as any).__lumina.lantern.shadows)).toBe(false);
   await page.locator('#shadows').check();
@@ -54,15 +55,17 @@ test('lantern ground mode moves the light without planting or bypassing the cap'
 
 test('lantern can be disabled and beta benchmark locks all new controls', async ({ page }) => {
   await page.goto('/'); await page.locator('#start-garden').click();
+  await page.locator('#open-tools').click();
   await page.locator('#lantern').uncheck();
   expect(await page.evaluate(() => (window as any).__lumina.lantern.enabled)).toBe(false);
   expect(await page.evaluate(() => (window as any).__lumina.lantern.shadows)).toBe(false);
   await page.locator('#lantern').check();
+  if (!await page.locator('#garden-tools').isVisible()) await page.locator('#open-tools').click();
   await page.locator('#lab summary').click();
   await page.locator('#workload').selectOption('tree');
   await page.locator('#benchmark').click();
   for (const id of ['species', 'lamp-x', 'lamp-z', 'response', 'shadows', 'mode-lantern']) await expect(page.locator('#' + id)).toBeDisabled();
-  expect(await page.evaluate(() => (window as any).__lumina.benchmark.version)).toBe('0.3.0-beta');
+  expect(await page.evaluate(() => (window as any).__lumina.benchmark.version)).toBe('0.4.0-feature-complete');
   expect(await page.evaluate(() => (window as any).__lumina.species)).toEqual(['tree']);
   await page.locator('#stop').click(); await expect(page.locator('#species')).toBeEnabled();
   await page.locator('#menu').click(); await page.locator('#start-garden').click();

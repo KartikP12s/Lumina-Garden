@@ -1,0 +1,42 @@
+[
+  {
+    "id": "goal",
+    "prompt": "In your own words, what were you trying to do in LuminaGarden?",
+    "type": "text"
+  },
+  {
+    "id": "confusion",
+    "prompt": "What was the most confusing or frustrating moment? What did you expect to happen?",
+    "type": "text"
+  },
+  {
+    "id": "controls_intuitive_1_10",
+    "prompt": "How intuitive were the controls? Rate 1–10 (1 = very confusing; 10 = immediately clear).",
+    "type": "rating"
+  },
+  {
+    "id": "same_family_diversity_1_10",
+    "prompt": "After comparing at least two plants of the same family, how different did their shapes look? Rate 1–10 (1 = almost identical; 10 = clearly distinct). Which differences did you notice?",
+    "type": "rating_text"
+  },
+  {
+    "id": "immersion_1_10",
+    "prompt": "How immersive did the garden feel? Rate 1–10 (1 = distracting; 10 = absorbing). Which UI element, if any, pulled you out of the experience?",
+    "type": "rating_text"
+  },
+  {
+    "id": "visual_glitches",
+    "prompt": "Did you notice visual glitches, overlapping parts, incorrect shadows, or unreadable glow? Describe exactly when and where, or write None.",
+    "type": "text"
+  },
+  {
+    "id": "lag_context",
+    "prompt": "Did you notice lag or stuttering? What were you doing, how many plants were present, and what browser/device were you using? Write None if you noticed no lag.",
+    "type": "text"
+  },
+  {
+    "id": "improvement_priority",
+    "prompt": "What single change would most improve the experience before the final submission?",
+    "type": "text"
+  }
+]

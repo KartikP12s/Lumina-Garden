@@ -9,6 +9,7 @@ test('click-to-plant grows through stages, enforces five plants, and renders wit
   await expect(page.locator('#session-menu')).toBeVisible();
   await page.locator('#start-garden').click();
   await expect(page.locator('.plant-card')).toHaveCount(0);
+  await page.locator('#open-tools').click();
   await page.locator('#seed').fill('same-seed');
   const canvas = page.locator('#viewport canvas');
   const bounds = await canvas.boundingBox();
@@ -22,6 +23,7 @@ test('click-to-plant grows through stages, enforces five plants, and renders wit
   await expect(page.locator('#specimen')).toContainText('Leaves', { timeout: 5000 });
   await expect(page.locator('#specimen')).toContainText('Mature', { timeout: 10000 });
   const firstSeed = await page.evaluate(() => (window as any).__lumina.seeds[0]);
+  if (!await page.locator('#garden-tools').isVisible()) await page.locator('#open-tools').click();
   await page.locator('#clear').click();
   await page.locator('#plant').click();
   expect(await page.evaluate(() => (window as any).__lumina.seeds[0])).toBe(firstSeed);
@@ -29,6 +31,7 @@ test('click-to-plant grows through stages, enforces five plants, and renders wit
   await expect(page.locator('.plant-card')).toHaveCount(5);
   await expect(page.locator('#plant')).toBeDisabled();
   await expect(page.locator('#plant-count')).toHaveText('5 / 5');
+  await page.locator('#render-controls summary').click();
   await page.locator('#bloom').uncheck();
   expect(await page.evaluate(() => (window as any).__lumina.bloomEnabled)).toBe(false);
   await page.locator('#bloom').check();
@@ -57,6 +60,7 @@ test('orbit drags do not plant and benchmark can be cancelled cleanly', async ({
   await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.61, { steps: 8 });
   await page.mouse.up();
   await expect(page.locator('.plant-card')).toHaveCount(1);
+  if (!await page.locator('#garden-tools').isVisible()) await page.locator('#open-tools').click();
   await page.locator('#lab summary').click();
   await page.locator('#benchmark').click();
   await expect(page.locator('#plant')).toBeDisabled();
@@ -138,13 +142,15 @@ test('clearing repeated five-plant gardens keeps geometry and light counts bound
   await page.locator('#start-garden').click();
   await page.locator('#plant').click();
   await page.waitForTimeout(300);
+  if (!await page.locator('#garden-tools').isVisible()) await page.locator('#open-tools').click();
   await page.locator('#clear').click();
   await page.waitForTimeout(200);
   const baseline = await page.evaluate(() => (window as any).__lumina.geometryCount);
   for (let cycle = 0; cycle < 5; cycle++) {
     for (let i = 0; i < 5; i++) await page.locator('#plant').click();
     await expect(page.locator('#plant')).toBeDisabled();
-    await page.locator('#clear').click();
+    if (!await page.locator('#garden-tools').isVisible()) await page.locator('#open-tools').click();
+  await page.locator('#clear').click();
   }
   await page.waitForTimeout(200);
   expect(await page.evaluate(() => (window as any).__lumina.pointLights)).toBe(0);

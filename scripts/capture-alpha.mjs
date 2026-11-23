@@ -18,6 +18,7 @@ const slider = async (id, value) => page.locator(id).evaluate((input, v) => { in
 try {
   await page.goto(process.env.LUMINA_URL || 'http://127.0.0.1:4173', { waitUntil: 'networkidle' });
   await page.waitForFunction(() => Boolean(window.__lumina));
+  if (await page.locator('meta[name=application-version]').getAttribute('content') !== '0.2.0-alpha') throw new Error('Historical capture requires 0.2.0-alpha; use npm run capture:feature-complete for the current build.');
   await shot('menu');
   await page.locator('#start-garden').click();
   await slider('#wind', '0');

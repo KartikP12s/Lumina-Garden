@@ -1,0 +1,31 @@
+{
+  "target_submission": "December 14, 2026 (tentative, per team)",
+  "freeze_baseline": "Assignment 6 / v0.4.0-feature-complete, prepared November 22, 2026; no new features after this baseline.",
+  "ownership": "Kartik: geometry, shaders, profiling/fixes. Safa: usability, asset/UI polish, study notes/docs. Both: peer sessions, triage, regression checks.",
+  "weeks": [
+    {
+      "dates": "Nov 23–29",
+      "engineering": "Conduct five outside-group classmate sessions; reproduce observed failures and profile affected interactions. Fix existing behavior only.",
+      "assets": "Check existing silhouettes, labels, contrast, bloom, and shadows from observed feedback.",
+      "integration": "Record methodology/results and select 3–5 evidence-backed Assignment 7 fixes. No new features.",
+      "report_work": "Run five peer sessions; reproduce UI/performance failures. Review current silhouettes, labels, and glow.",
+      "report_acceptance": "Record real feedback; select 3–5 evidence-backed Assignment 7 fixes."
+    },
+    {
+      "dates": "Nov 30–Dec 6",
+      "engineering": "Implement prioritized playtest bug fixes and optimizations; retest exact triggers and resource cleanup.",
+      "assets": "Polish existing materials, UI spacing, text, and shadow/bloom settings.",
+      "integration": "Validate release candidate on available devices; rerun affected regressions and update documentation.",
+      "report_work": "Fix/profile existing interactions; polish current UI, materials, and shadows.",
+      "report_acceptance": "Retest observed triggers and cleanup; validate a release candidate on available devices."
+    },
+    {
+      "dates": "Dec 7–13 / BUFFER",
+      "engineering": "Bug fixes and regression verification only. No new features or major architecture changes.",
+      "assets": "Polish existing assets/UI and final documentation/screenshots only.",
+      "integration": "Verify hosted/source links, finish final report/demo, rehearse, and prepare tentative Dec 14 submission.",
+      "report_work": "Bug fixes, documentation, and existing-asset/UI polish only. No new features.",
+      "report_acceptance": "Verify hosted/source links, final report/demo; rehearse and prepare Dec 14 submission."
+    }
+  ]
+}

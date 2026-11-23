@@ -9,8 +9,8 @@ test('all three families are deterministic, visibly different, and finite over m
     for (let seed = 0; seed < 150; seed++) {
       const p = generatePlant(seed, species);
       assert.equal(p.species, species);
-      assert.ok(p.height >= 1.85 && p.height <= 3.15);
-      assert.ok(p.branchCount >= 4 && p.branchCount <= 10);
+      assert.ok(p.height >= 1.30 && p.height <= 3.50);
+      assert.ok(p.branchCount >= 4 && p.branchCount <= 11);
       for (const part of [...p.stems, ...p.leaves, ...p.petals]) {
         assert.ok(part.start >= 0 && part.end <= 1 && part.end > part.start);
         assert.ok(Object.values(part).flat().every(Number.isFinite));

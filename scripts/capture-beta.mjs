@@ -16,6 +16,7 @@ const canvasShot = async name => page.locator('#viewport canvas').screenshot({ p
 try {
   await page.goto(process.env.LUMINA_URL || 'http://127.0.0.1:4173', { waitUntil: 'networkidle' });
   await page.waitForFunction(() => Boolean(window.__lumina));
+  if (await page.locator('meta[name=application-version]').getAttribute('content') !== '0.3.0-beta') throw new Error('Historical capture requires 0.3.0-beta; use npm run capture:feature-complete for the current build.');
   await shot('menu'); await page.locator('#start-garden').click();
   for (const species of ['crystal', 'vine', 'tree']) {
     await page.locator('#species').selectOption(species); await page.locator('#plant').click();
