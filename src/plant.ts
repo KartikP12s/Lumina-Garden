@@ -3,6 +3,10 @@ import { generatePlant, growthAt, type PlantBlueprint, type Organ, type SpeciesI
 import { windOffset, lightBendAt } from './environment';
 
 const up = new THREE.Vector3(0, 1, 0);
+// Shared scratch vectors are safe because instance updates run synchronously.
+const stemFrom = new THREE.Vector3();
+const stemDirection = new THREE.Vector3();
+const instanceAxis = new THREE.Vector3();
 const dummy = new THREE.Object3D();
 const v = (p: readonly number[]) => new THREE.Vector3(p[0], p[1], p[2]);
 const stemGeometry = new THREE.CylinderGeometry(1, 1.15, 1, 7, 1);
@@ -61,8 +65,8 @@ export class GrowingPlant {
     const petalColor = new THREE.Color().setHSL(this.blueprint.hue, 0.4, 0.75);
     const stemMaterial = new THREE.MeshStandardMaterial({ color: color.clone().multiplyScalar(0.5), emissive: color, emissiveIntensity: 0.28, roughness: 0.75 });
     const leafMaterial = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.05, roughness: 0.42, side: THREE.DoubleSide });
-    const petalMaterial = new THREE.MeshStandardMaterial({ color: petalColor, emissive: petalColor, emissiveIntensity: 1.65, roughness: 0.3, side: THREE.DoubleSide });
-    const coreMaterial = new THREE.MeshStandardMaterial({ color: '#fff4d2', emissive: '#fff4d2', emissiveIntensity: 2.2 });
+    const petalMaterial = new THREE.MeshStandardMaterial({ color: petalColor, emissive: petalColor, emissiveIntensity: 1.42, roughness: 0.3, side: THREE.DoubleSide });
+    const coreMaterial = new THREE.MeshStandardMaterial({ color: '#fff4d2', emissive: '#fff4d2', emissiveIntensity: 1.85 });
     const seedMaterial = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.0 });
     this.materials = [stemMaterial, leafMaterial, petalMaterial, coreMaterial, seedMaterial];
     this.wind.phase.value = (seed % 997) / 997 * Math.PI * 2;
@@ -147,7 +151,8 @@ export class GrowingPlant {
     this.daylight.value = daylight;
     const desired = lantern ? lightBendAt(this.group.position.x, this.group.position.z, lantern.x, lantern.z, lantern.strength) : [0, 0];
     const blend = 1 - Math.exp(-Math.max(0, Math.min(0.1, elapsed - this.lastElapsed)) * 5);
-    this.lightBend.value.lerp(new THREE.Vector2(desired[0], desired[1]), blend);
+    this.lightBend.value.x += (desired[0] - this.lightBend.value.x) * blend;
+    this.lightBend.value.y += (desired[1] - this.lightBend.value.y) * blend;
     this.lastElapsed = elapsed;
     const flower = this.blueprint.flower;
     const height = flower[1] * 0.65;
@@ -157,9 +162,10 @@ export class GrowingPlant {
     if (this.complete) return;
     this.blueprint.stems.forEach((s, i) => {
       const g = growthAt(this.progress, s.start, s.end);
-      const from = v(s.from), direction = v(s.to).sub(from);
+      const from = stemFrom.set(...s.from);
+      const direction = stemDirection.set(...s.to).sub(from);
       dummy.position.copy(from).addScaledVector(direction, g * 0.5);
-      dummy.quaternion.setFromUnitVectors(up, direction.clone().normalize());
+      dummy.quaternion.setFromUnitVectors(up, instanceAxis.copy(direction).normalize());
       dummy.scale.set(s.radius * Math.max(g, 0.001), direction.length() * Math.max(g, 0.00001), s.radius * Math.max(g, 0.001));
       dummy.updateMatrix(); this.stems.setMatrixAt(i, dummy.matrix);
     });
@@ -176,8 +182,8 @@ export class GrowingPlant {
   private revealOrgans(mesh: THREE.InstancedMesh, organs: Organ[]): void {
     organs.forEach((o, i) => {
       const g = Math.max(0.00001, growthAt(this.progress, o.start, o.end));
-      dummy.position.copy(v(o.position));
-      dummy.quaternion.setFromUnitVectors(up, v(o.direction).normalize());
+      dummy.position.set(...o.position);
+      dummy.quaternion.setFromUnitVectors(up, instanceAxis.set(...o.direction).normalize());
       dummy.scale.set(o.width * g, o.length * g, o.length * g);
       dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix);
     });

@@ -1,0 +1,126 @@
+{
+  "chrome": "158.0.8127.109",
+  "headless": true,
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "devicePixelRatio": 1,
+  "species": "tree",
+  "seeds": [
+    "2026",
+    "2027",
+    "2028",
+    "2029",
+    "2030"
+  ],
+  "wind": 0.35,
+  "daylight": 0.15,
+  "response": 0.65,
+  "shadows": true,
+  "bloom": "release default",
+  "trials": [
+    {
+      "version": "0.4.0-feature-complete",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "drawCalls": 69,
+      "fixed": {
+        "measuredSeconds": 6,
+        "frames": 360,
+        "fps": 60,
+        "p95FrameMs": 16.8,
+        "worstFrameMs": 16.8,
+        "framesOver25Ms": 0,
+        "inputEvents": 0,
+        "lanternXReadoutWrites": 0,
+        "lanternPositionUpdates": null
+      },
+      "rapid": [
+        {
+          "measuredSeconds": 6,
+          "frames": 360,
+          "fps": 60,
+          "p95FrameMs": 16.8,
+          "worstFrameMs": 16.8,
+          "framesOver25Ms": 0,
+          "inputEvents": 3000,
+          "lanternXReadoutWrites": 3000,
+          "lanternPositionUpdates": null
+        },
+        {
+          "measuredSeconds": 6,
+          "frames": 360,
+          "fps": 60,
+          "p95FrameMs": 16.8,
+          "worstFrameMs": 16.8,
+          "framesOver25Ms": 0,
+          "inputEvents": 3000,
+          "lanternXReadoutWrites": 3000,
+          "lanternPositionUpdates": null
+        },
+        {
+          "measuredSeconds": 6,
+          "frames": 360,
+          "fps": 60,
+          "p95FrameMs": 16.7,
+          "worstFrameMs": 16.8,
+          "framesOver25Ms": 0,
+          "inputEvents": 3000,
+          "lanternXReadoutWrites": 3000,
+          "lanternPositionUpdates": null
+        }
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "drawCalls": 68,
+      "fixed": {
+        "measuredSeconds": 6,
+        "frames": 360,
+        "fps": 60,
+        "p95FrameMs": 16.7,
+        "worstFrameMs": 16.8,
+        "framesOver25Ms": 0,
+        "inputEvents": 0,
+        "lanternXReadoutWrites": 0,
+        "lanternPositionUpdates": 0
+      },
+      "rapid": [
+        {
+          "measuredSeconds": 6,
+          "frames": 360,
+          "fps": 60,
+          "p95FrameMs": 16.7,
+          "worstFrameMs": 16.8,
+          "framesOver25Ms": 0,
+          "inputEvents": 3000,
+          "lanternXReadoutWrites": 360,
+          "lanternPositionUpdates": 286
+        },
+        {
+          "measuredSeconds": 6,
+          "frames": 360,
+          "fps": 60,
+          "p95FrameMs": 16.7,
+          "worstFrameMs": 16.8,
+          "framesOver25Ms": 0,
+          "inputEvents": 3000,
+          "lanternXReadoutWrites": 360,
+          "lanternPositionUpdates": 293
+        },
+        {
+          "measuredSeconds": 6,
+          "frames": 360,
+          "fps": 60,
+          "p95FrameMs": 16.7,
+          "worstFrameMs": 16.8,
+          "framesOver25Ms": 0,
+          "inputEvents": 3000,
+          "lanternXReadoutWrites": 360,
+          "lanternPositionUpdates": 293
+        }
+      ]
+    }
+  ]
+}

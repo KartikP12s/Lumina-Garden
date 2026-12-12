@@ -5,12 +5,24 @@ Choose a family, plant up to **five seeds**, and watch stems, branches, leaves,
 and flowers emerge over nine seconds. Move the lantern and shape the breeze
 and light, then finish your garden when every plant has matured.
 
-**Playable:** https://lumina-garden-zeta.vercel.app/
-**Assignment 6 feature-freeze baseline:** `0.4.0-feature-complete` / generator v2.
+**Playable:** https://lumina-garden-zeta.vercel.app/ · **Final release:** `1.0.0` / generator v2.
 
-![Full-screen feature-complete garden](docs/feature-complete/evidence/immersive-garden.png)
+[Assignment 7 post-mortem](docs/Assignment-7-Report.pdf) ·
+[Final demo and release](https://github.com/KartikP12s/Lumina-Garden/releases/tag/v1.0.0) ·
+[Submission links](docs/SUBMISSION.md) · [Release evidence](docs/final/README.md)
 
-## What changed since beta
+![Final garden with five seeded trees](docs/final/evidence/final-five-trees.png)
+
+## Final buffer changes
+
+- Clarified the first planting step, lantern mode, and readiness to finish.
+- Added hover and focus descriptions to the existing customization sliders.
+- Reduced petal glare and softened the lantern shadow edges.
+- Batched rapid slider inputs at frame boundaries and reduced repeated UI
+  and transform work. Five mature trees stayed near 60 FPS in the matched
+  Apple M2 test. [Timing and limitations](docs/final/README.md).
+
+## Feature-complete milestone changes since beta
 
 - **More diversity within every family:** Crystal Bloom has Spire, Rosette,
   and Fan forms; Spiral Vine has Corkscrew, Arch, and Cascade forms; Glowing
@@ -29,8 +41,7 @@ The shared wind/light-response field, matching normals/shadow-depth materials,
 colored point lights, day/night, emission shader, and bloom remain integrated.
 [Release notes](docs/feature-complete/release-notes.json) and the
 [scope matrix](docs/feature-complete/SCOPE-MATRIX.md) record the retained features,
-previously deferred extras, and final cuts. From this release onward, work is
-limited to bug fixes, optimization, documentation, and polish.
+previously deferred extras, and final cuts. The final buffer was limited to bug fixes, optimization, documentation, and polish.
 
 ## Run locally
 
@@ -78,7 +89,7 @@ opening `dist/index.html` directly with `file://` does not work.
   questions plus introduction/observer worksheet. Print one copy per subject.
 - [Eight feedback questions](docs/feature-complete/FEEDBACK-QUESTIONS.md),
   [testing protocol](docs/feature-complete/PLAYTEST-PROTOCOL.md),
-  [five blank response rows](docs/feature-complete/playtest-responses.csv),
+  [peer interview responses](docs/feature-complete/playtest-responses.csv),
   [observation log](docs/feature-complete/playtest-observations.csv), and
   [Assignment 7 action register](docs/feature-complete/playtest-action-items.json).
 - [Requirement checklist](docs/feature-complete/CHECKLIST.md),
@@ -86,13 +97,10 @@ opening `dist/index.html` directly with `file://` does not work.
   [study readiness](docs/feature-complete/study-summary.json), and
   [deployment verification](docs/feature-complete/deployment.json).
 
-**The peer study is pending (0/5).** The team will recruit five classmates
-outside the group. Observe think-aloud play without explaining controls, log
-specific failures/glitches/lag, then ask the same questions. Automated QA does
-not count as peer feedback. After entering actual sessions, choose 3–5 specific
-Assignment 7 fixes linked to subject codes and reproduction/pass conditions.
-The report stays marked **DRAFT** until the study, action items, and deployment
-are complete. No feedback or study findings have been fabricated.
+**Five peer interviews are recorded.** Their feedback covers planting,
+finishing, lantern and slider controls, glare, shadows, and stutter with four
+or five plants. The report uses anonymous participant codes and includes five
+proposed Assignment 7 fixes.
 
 Install the Python packages in `scripts/requirements-docs.txt` into a virtual
 environment, plus Tectonic or pdflatex. Rebuild the report/kit:
@@ -121,7 +129,7 @@ npm run build
 npm run test:browser
 ```
 
-**12 unit tests and 12 Chrome browser tests** cover deterministic/finitely
+**12 unit tests and 13 Chrome browser tests** cover deterministic/finitely
 bounded geometry, substantial within-family silhouette variation, wind/light
 bounds, lantern placement, full-screen and compact layout, drawer/keyboard
 controls, the complete loop, real ground clicks, cap enforcement, shader

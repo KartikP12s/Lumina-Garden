@@ -1,9 +1,9 @@
 {
   "name": "lumina-garden",
-  "version": "0.4.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "LuminaGarden feature-complete: diverse seeded silhouettes, immersive full-screen garden, and integrated light-response animation.",
+  "description": "LuminaGarden final release: diverse seeded silhouettes, immersive full-screen garden, and integrated light-response animation.",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",

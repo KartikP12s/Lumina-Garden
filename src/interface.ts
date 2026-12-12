@@ -6,16 +6,16 @@ export const gardenMarkup = `
   <main class="garden-panel" aria-label="Interactive 3D garden">
     <div id="viewport" tabindex="0" role="application" aria-label="3D garden. Click open soil or press P to plant. Drag to orbit; scroll to zoom.">
       <div id="loading" role="status">Preparing your quiet corner…</div>
-      <div class="scene-heading"><span class="eyebrow">YOUR SMALL, LIVING WORLD</span><h1 id="session-status">A quiet place to begin.</h1></div>
-      <div class="garden-strip"><span><strong id="plant-count">0 / 5</strong> plants</span><button id="finish" class="secondary-button" disabled>Finish garden</button></div>
+      <div class="scene-heading"><span class="eyebrow">YOUR SMALL, LIVING WORLD</span><h1 id="session-status">Plant your first seed</h1></div>
+      <div class="garden-strip"><div class="garden-strip-actions"><span><strong id="plant-count">0 / 5</strong> plants</span><button id="finish" class="secondary-button" aria-describedby="finish-hint" disabled>Finish garden</button></div><span id="finish-hint" class="finish-hint">Plant a seed to begin.</span></div>
       <div id="tooltip" class="ground-tooltip" hidden>Plant here</div>
       <div id="notice" class="notice" role="status" aria-live="polite"></div>
       <div class="plant-dock">
         <div class="scene-actions" role="group" aria-label="Ground click action"><button id="mode-plant" aria-pressed="true">Plant seeds</button><button id="mode-lantern" aria-pressed="false">Move lantern</button></div>
         <div class="seed-controls"><label for="species" class="sr-only">Plant family</label><select id="species">${SPECIES_IDS.map(id => `<option value="${id}">${SPECIES[id].name}</option>`).join('')}</select><button id="plant" class="primary-button" disabled>＋ Plant a seed</button></div>
-        <p id="species-description" class="family-description">${SPECIES.crystal.description}</p>
+        <p id="species-description" class="family-description">${SPECIES.crystal.description}</p><p id="first-plant-hint" class="first-plant-hint">Choose a family, then select Plant a seed or click open soil.</p>
       </div>
-      <div class="viewport-tools"><span id="interaction-hint">Click open soil to plant · Drag to orbit · Scroll to zoom</span><button id="camera-home" class="quiet-button">Reset view</button></div>
+      <div class="viewport-tools"><span id="interaction-hint">Drag to orbit · Scroll to zoom</span><button id="camera-home" class="quiet-button">Reset view</button></div>
       <div id="demo-overlay" class="demo-overlay" hidden><span id="demo-chapter"></span><h3 id="demo-title"></h3><p id="demo-text"></p><div class="demo-progress"><i id="demo-progress"></i></div></div>
       <button id="stop" class="stop-button" hidden>Stop demo / test</button>
     </div>
@@ -27,8 +27,8 @@ export const gardenMarkup = `
   <aside id="garden-tools" class="tools-panel" aria-labelledby="tools-title" hidden>
     <div class="tools-heading"><div><span class="eyebrow">MAKE IT YOURS</span><h2 id="tools-title">Garden tools</h2></div><button id="close-tools" class="icon-button" aria-label="Close garden tools">×</button></div>
     <section class="environment-section" aria-label="Atmosphere controls">
-      <label class="slider-label" for="wind">Breeze <output id="wind-value">35%</output></label><input id="wind" type="range" min="0" max="1" step="0.05" value="0.35" />
-      <label class="slider-label" for="daylight">Time of day <output id="daylight-value">Dusk</output></label><input id="daylight" type="range" min="0" max="1" step="0.05" value="0.15" />
+      <label class="slider-label" for="wind">Breeze <output id="wind-value">35%</output></label><input id="wind" type="range" min="0" max="1" step="0.05" value="0.35" aria-describedby="wind-help" /><p class="slider-help" id="wind-help">Stronger breeze makes stems and leaves sway farther.</p>
+      <label class="slider-label" for="daylight">Time of day <output id="daylight-value">Dusk</output></label><input id="daylight" type="range" min="0" max="1" step="0.05" value="0.15" aria-describedby="daylight-help" /><p class="slider-help" id="daylight-help">Move toward Day to brighten the garden and soften the glow.</p>
     </section>
     <details id="seed-controls" open><summary>Seed &amp; garden</summary><div class="detail-content">
       <label for="seed">Seed <span>A word or a number</span></label><input id="seed" type="text" value="2026" maxlength="64" autocomplete="off" spellcheck="false" />
@@ -38,15 +38,15 @@ export const gardenMarkup = `
     <details id="lantern-controls" open><summary>Lantern</summary><div class="detail-content">
       <p class="control-note">Choose Move lantern in the garden, then click the soil. Or use these sliders.</p>
       <label class="toggle-row" for="lantern">Lantern on<input id="lantern" type="checkbox" checked role="switch" /></label>
-      <label class="slider-label" for="lamp-x">Left / right <output id="lamp-x-value">−2.2</output></label><input id="lamp-x" type="range" min="-4" max="4" step="0.1" value="-2.2" />
-      <label class="slider-label" for="lamp-z">Back / front <output id="lamp-z-value">1.8</output></label><input id="lamp-z" type="range" min="-4" max="4" step="0.1" value="1.8" />
-      <label class="slider-label" for="response">Lean toward light <output id="response-value">65%</output></label><input id="response" type="range" min="0" max="1" step="0.05" value="0.65" />
+      <label class="slider-label" for="lamp-x">Left / right <output id="lamp-x-value">−2.2</output></label><input id="lamp-x" type="range" min="-4" max="4" step="0.1" value="-2.2" aria-describedby="lamp-x-help" /><p class="slider-help" id="lamp-x-help">Slide to move the lantern left or right across the soil.</p>
+      <label class="slider-label" for="lamp-z">Back / front <output id="lamp-z-value">1.8</output></label><input id="lamp-z" type="range" min="-4" max="4" step="0.1" value="1.8" aria-describedby="lamp-z-help" /><p class="slider-help" id="lamp-z-help">Slide to move the lantern toward or away from you.</p>
+      <label class="slider-label" for="response">Lean toward light <output id="response-value">65%</output></label><input id="response" type="range" min="0" max="1" step="0.05" value="0.65" aria-describedby="response-help" /><p class="slider-help" id="response-help">Turn this up to make plants lean farther toward the lantern.</p>
       <label class="toggle-row" for="shadows">Soft shadows<input id="shadows" type="checkbox" checked role="switch" /></label>
     </div></details>
     <details id="render-controls"><summary>Glow &amp; rendering</summary><div class="detail-content">
       <label class="toggle-row" for="bloom">Bloom halo<input id="bloom" type="checkbox" checked role="switch" /></label>
       <label class="toggle-row" for="lights">Colored plant lights<input id="lights" type="checkbox" checked role="switch" /></label>
-      <label class="slider-label" for="glow">Glow intensity <output id="glow-value">0.65</output></label><input id="glow" type="range" min="0" max="1.5" step="0.05" value="0.65" />
+      <label class="slider-label" for="glow">Glow intensity <output id="glow-value">0.50</output></label><input id="glow" type="range" min="0" max="1.5" step="0.05" value="0.50" aria-describedby="glow-help" /><p class="slider-help" id="glow-help">Adjust the soft halo around bright leaves and petals.</p>
     </div></details>
     <details id="plant-inspection" open><summary>Your plants</summary><div class="detail-content"><div class="plant-list" id="plant-list" aria-label="Plants in this garden"></div><div id="specimen" class="specimen"></div></div></details>
     <details class="lab" id="lab"><summary>Performance lab <span class="lab-metrics"><b id="fps">—</b> FPS</span></summary><div class="detail-content">
@@ -55,7 +55,7 @@ export const gardenMarkup = `
       <div class="lab-actions"><button id="benchmark" class="secondary-button">Run stress test</button><button id="download" class="quiet-button" disabled>Export results</button><button id="tour" class="quiet-button">Guided demo · 150s</button></div>
       <p id="benchmark-status" role="status">60 FPS target. Results depend on device and viewport.</p><p class="control-note"><b id="draw-calls">—</b> draw calls</p><div id="benchmark-results"></div>
     </div></details>
-    <p class="tools-credit">Kartik Patel &amp; Safa Akbar · Feature complete 06</p>
+    <p class="tools-credit">Kartik Patel &amp; Safa Akbar · Final release</p>
   </aside>
   <dialog id="session-menu" class="game-dialog" aria-labelledby="menu-title">
     <div class="eyebrow">LUMINA GARDEN</div><div class="menu-icon">${leafIcon}</div>

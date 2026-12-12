@@ -18,3 +18,4 @@ __pycache__/
 *.webm
 *.mp4
 *.zip
+/docs/feature-complete/playtest-roster.local.csv

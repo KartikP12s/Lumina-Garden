@@ -48,3 +48,41 @@ test('compact viewport keeps primary actions reachable and tools closable', asyn
   await expect(page.locator('#finish')).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('final cues follow the session and lantern input bursts apply the latest position', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#start-garden').click();
+  await expect(page.locator('#first-plant-hint')).toBeVisible();
+  await expect(page.locator('#finish')).toBeDisabled();
+  await page.locator('#plant').click();
+  await expect(page.locator('#first-plant-hint')).toBeHidden();
+  await expect(page.locator('#finish')).toHaveAccessibleDescription('Finish unlocks after your plants grow.');
+
+  await page.locator('#open-tools').click();
+  const lampX = page.locator('#lamp-x');
+  await lampX.focus();
+  await expect(lampX).toHaveAccessibleDescription('Slide to move the lantern left or right across the soil.');
+  await expect(page.locator('#lamp-x-help')).toBeVisible();
+  const burst = await page.evaluate(async () => {
+    const lampX = document.querySelector<HTMLInputElement>('#lamp-x')!;
+    const lantern = (window as any).__lumina;
+    const before = lantern.lanternPositionUpdates;
+    for (let i = 0; i < 100; i++) {
+      lampX.value = i === 99 ? '2.5' : String((i % 50) / 10 - 2);
+      lampX.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    const beforeFrame = lantern.lanternPositionUpdates - before;
+    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+    return { beforeFrame, afterFrame: lantern.lanternPositionUpdates - before, x: lantern.lantern.x };
+  });
+  expect(burst).toEqual({ beforeFrame: 0, afterFrame: 1, x: 2.5 });
+  await expect(page.locator('#lamp-x-value')).toHaveText('2.5');
+  await page.locator('#close-tools').click();
+
+  await expect(page.locator('#finish')).toBeEnabled({ timeout: 14000 });
+  await expect(page.locator('#finish')).toHaveAccessibleDescription('Ready to finish.');
+  await page.locator('#finish').click();
+  await expect(page.locator('#garden-summary')).toContainText('1 plant, fully grown');
+  await page.locator('#restart-garden').click();
+  await expect(page.locator('#first-plant-hint')).toBeVisible();
+});

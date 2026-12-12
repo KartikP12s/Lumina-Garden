@@ -1,28 +1,30 @@
 {
   "version": "0.4.0-feature-complete",
-  "eligible_completed_subjects": 0,
+  "eligible_completed_subjects": 5,
   "required_subjects": 5,
   "source": "playtest-responses.csv",
   "ratings": {
-    "controls_intuitive_1_10": null,
-    "same_family_diversity_1_10": null,
-    "immersion_1_10": null
+    "controls_intuitive_1_10": 6,
+    "same_family_diversity_1_10": 7.4,
+    "immersion_1_10": 8
   },
   "rating_response_counts": {
-    "controls_intuitive_1_10": 0,
-    "same_family_diversity_1_10": 0,
-    "immersion_1_10": 0
+    "controls_intuitive_1_10": 5,
+    "same_family_diversity_1_10": 5,
+    "immersion_1_10": 5
   },
   "unaided_successes": {
+    "plant_unaided": null,
+    "lantern_unaided": null,
+    "finish_unaided": null
+  },
+  "unaided_response_counts": {
     "plant_unaided": 0,
     "lantern_unaided": 0,
     "finish_unaided": 0
   },
-  "action_items": 0,
-  "submission_ready": false,
-  "outstanding": [
-    "Only 0/5 completed eligible classmate sessions recorded.",
-    "Record 3\u20135 specific Assignment 7 actions linked to actual subject evidence."
-  ],
-  "note": "Automated/browser QA does not count as peer playtesting."
+  "action_items": 5,
+  "submission_ready": true,
+  "outstanding": [],
+  "note": "Ratings come from supplied peer interviews. Blank observation fields are unrecorded."
 }

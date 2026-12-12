@@ -147,3 +147,18 @@ dialog::backdrop { background: #02090caa; backdrop-filter: blur(7px); }
   .seed-controls { grid-template-columns: minmax(0, 1fr) 143px; }
 }
 @media(prefers-reduced-motion: reduce) { .notice { transition: none; } }
+
+.garden-strip { flex-direction: column; align-items: flex-end; gap: 4px; }
+.garden-strip-actions { display: flex; align-items: center; gap: 14px; }
+.finish-hint { font-size: 12px; color: #d2dfd2; text-align: right; }
+#finish.ready { background: #b6e89a; border-color: #d6f3c5; color: #12271e; }
+#finish.ready:hover { background: #d6f3c5; }
+.scene-actions #mode-lantern:hover { color: #fff1cd; background: #3a3123; }
+.scene-actions #mode-lantern[aria-pressed=true] { outline: 1px solid #d5ae64; outline-offset: -2px; }
+.first-plant-hint { margin: 7px 2px 1px; color: #d6edcb; font-size: 13px; }
+.slider-help { display: none; margin: 4px 0 11px; color: #c6d9cb; font-size: 12px; line-height: 1.4; }
+input[type=range]:hover + .slider-help, input[type=range]:focus + .slider-help { display: block; }
+@media (max-width: 620px) {
+  .garden-strip { align-items: flex-start; }
+  .finish-hint { text-align: left; }
+}

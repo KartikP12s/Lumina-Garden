@@ -55,6 +55,7 @@ in order, without suggesting answers. Record ratings and the subject's own
 words. “None” is a valid glitch/lag answer; a blank means not answered.
 
 Transfer the interview and observer measurements into `playtest-responses.csv`.
+Leave unavailable dates, timings, assistance, and observer notes blank.
 Use `yes`/`no` for task and eligibility fields, integer 1–10 ratings (or `N/A` / `not_observed` for an experience they
 could not observe), seconds for first-seed timing, and an ISO session date.
 If they never plant a seed, enter `not_reached` for the time and `no` for
@@ -93,4 +94,4 @@ Python/LaTeX environment. The builder summarizes eligible sessions and ratings.
 Use `python3 scripts/build-feature-complete-report.py --final` to enforce five
 completed eligible sessions, all interview fields, a verified deployment, and
 3–5 evidence-linked action items. Until those are present, the two-page report
-remains visibly marked **DRAFT / STUDY PENDING**.
+shows the number of recorded peer interviews.

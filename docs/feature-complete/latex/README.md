@@ -13,7 +13,7 @@ No template margins, body font sizes, or spacing rules are overridden.
 
 `evidence.tex` is generated from the actual benchmark, validation, deployment,
 production-plan, response CSV, and action-register data. Do not replace missing
-peer feedback with example data. The PDF is visibly marked draft until at least
+peer feedback with example data. The PDF reports the number of completed interviews until at least
 five eligible completed sessions, 3–5 evidence-linked fixes, and a matching
 verified deployment have been recorded.
 
@@ -31,7 +31,7 @@ into ignored `artifacts/feature-complete-report/`. To enforce all final gates:
 .venv/bin/python scripts/build-feature-complete-report.py --final
 ```
 
-The builder rejects missing session fields, invalid ratings, action references
+The builder rejects missing required interview answers, invalid ratings, action references
 to ineligible/incomplete participants, and PDFs longer than two pages. Long
 comments and actions are condensed for the PDF; full wording remains in the
 CSV/action register and Markdown reading copy. The five-subject/five-action

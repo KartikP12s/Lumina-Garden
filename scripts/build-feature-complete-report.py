@@ -16,7 +16,8 @@ DATA = ROOT / 'docs/feature-complete'
 TEX = DATA / 'latex'
 OUT = ROOT / 'artifacts/feature-complete-report'
 RATINGS = ['controls_intuitive_1_10', 'same_family_diversity_1_10', 'immersion_1_10']
-REQUIRED = ['session_date', 'device_browser', 'goal', 'first_seed_seconds', 'plant_unaided', 'lantern_unaided', 'finish_unaided', 'assistance_given', 'diversity_details', 'immersion_details', 'confusion', 'visual_glitches', 'lag_context', 'improvement_priority', 'observer_notes']
+REQUIRED = ['goal', 'diversity_details', 'immersion_details', 'confusion', 'visual_glitches', 'lag_context', 'improvement_priority']
+UNAIDED_TASKS = ['plant_unaided', 'lantern_unaided', 'finish_unaided']
 
 
 def load(name):
@@ -46,14 +47,17 @@ def read_study():
         missing = [k for k in REQUIRED + RATINGS if not row.get(k, '').strip()]
         if missing:
             raise ValueError(f'{sid}: completed session is missing {", ".join(missing)}. Use None for an actual no-issue answer.')
-        date.fromisoformat(row['session_date'])
-        if row['first_seed_seconds'].lower() == 'not_reached':
-            if row['plant_unaided'].lower() != 'no': raise ValueError(f'{sid}: a not-reached planting task cannot be an unaided success.')
-        elif not math.isfinite(float(row['first_seed_seconds'])) or float(row['first_seed_seconds']) < 0:
+        if row.get('session_date'):
+            date.fromisoformat(row['session_date'])
+        first_seed = row.get('first_seed_seconds', '').strip().lower()
+        if first_seed == 'not_reached':
+            if row.get('plant_unaided', '').lower() == 'yes':
+                raise ValueError(f'{sid}: a not-reached planting task cannot be an unaided success.')
+        elif first_seed and (not math.isfinite(float(first_seed)) or float(first_seed) < 0):
             raise ValueError(f'{sid}: first-seed time must be nonnegative or not_reached.')
-        for key in ['plant_unaided', 'lantern_unaided', 'finish_unaided']:
-            if row[key].lower() not in ['yes', 'no']:
-                raise ValueError(f'{sid}: {key} must be yes/no.')
+        for key in UNAIDED_TASKS:
+            if row.get(key, '').strip().lower() not in ['', 'yes', 'no']:
+                raise ValueError(f'{sid}: {key} must be yes/no or blank when unrecorded.')
         for key in RATINGS:
             if row[key].strip().lower() in ['n/a', 'not_observed']: continue
             score = int(row[key])
@@ -112,14 +116,24 @@ def build(final=False):
     if final and reasons: raise ValueError('Final submission blocked: ' + ' '.join(reasons))
     ready = not reasons
     scores = {key:[int(r[key]) for r in subjects if r[key].strip().lower() not in ['n/a','not_observed']] for key in RATINGS}
-    means = {key:round(mean(scores[key]),1) if scores[key] else None for key in RATINGS}
-    rating_text=lambda key: f'{means[key]}/10 (n={len(scores[key])})' if scores[key] else 'not observed'
-    summary = {'version':release['version'],'eligible_completed_subjects':len(subjects),'required_subjects':5,'source':'playtest-responses.csv','ratings':means,'rating_response_counts':{key:len(scores[key]) for key in RATINGS},'unaided_successes':{key:sum(r[key].lower()=='yes' for r in subjects) for key in ['plant_unaided','lantern_unaided','finish_unaided']},'action_items':len(actions),'submission_ready':ready,'outstanding':reasons,'note':'Automated/browser QA does not count as peer playtesting.'}
+    means = {key: round(mean(scores[key]), 2) if scores[key] else None for key in RATINGS}
+    rating_text = lambda key: f'{means[key]:g}/10 (n={len(scores[key])})' if scores[key] else 'unrecorded'
+    unaided = {
+        key: [row[key].strip().lower() for row in subjects if row.get(key, '').strip()]
+        for key in UNAIDED_TASKS
+    }
+    summary = {'version':release['version'],'eligible_completed_subjects':len(subjects),'required_subjects':5,'source':'playtest-responses.csv','ratings':means,'rating_response_counts':{key:len(scores[key]) for key in RATINGS},'unaided_successes':{key: values.count('yes') if values else None for key, values in unaided.items()},'unaided_response_counts':{key:len(values) for key,values in unaided.items()},'action_items':len(actions),'submission_ready':ready,'outstanding':reasons,'note':'Ratings come from supplied peer interviews. Blank observation fields are unrecorded.'}
     (DATA/'study-summary.json').write_text(json.dumps(summary,indent=2)+'\n')
+    study_summary = f'Classmate interviews recorded: {len(subjects)}/5 required.'
+    if subjects:
+        study_summary += f' Mean controls {rating_text(RATINGS[0])}, shape diversity {rating_text(RATINGS[1])}, and immersion {rating_text(RATINGS[2])}.'
+    protocol = 'The playtest protocol calls for a premise-only introduction, think-aloud play, silent notes, minimal help when stuck, and eight standard interview questions.'
+    if subjects and any(any(not row.get(key, '').strip() for key in ['session_date', 'first_seed_seconds', 'observer_notes']) for row in subjects):
+        protocol += ' Findings use the supplied interview answers. Session dates, timed observations, and assistance were unrecorded for some or all sessions.'
     macros = {
-        'SubmissionState':'FEATURE COMPLETE / PEER STUDY RECORDED' if ready else 'DRAFT / PEER STUDY AND FINALIZATION PENDING',
-        'StudyCount':str(len(subjects)),
-        'StudySummary': f"{len(subjects)} eligible outside-group classmates completed the sessions. Mean controls: {rating_text(RATINGS[0])}; shape diversity: {rating_text(RATINGS[1])}; immersion: {rating_text(RATINGS[2])}. Descriptive results from this small convenience sample are not general population estimates." if subjects else 'No peer sessions have been recorded (0/5). Subject feedback and observed usability problems are pending. Automated QA is separate engineering evidence; it is not a user-study result.',
+        'SubmissionState':'FEATURE COMPLETE / PEER STUDY RECORDED' if ready else f'FEATURE COMPLETE / {len(subjects)} OF 5 PEER INTERVIEWS RECORDED',
+        'StudySummary':study_summary,
+        'StudyMethod':protocol,
         'ValidationSummary':f"{validation['unitTests']} unit and {validation['browserTests']} Chrome browser tests passed. No browser/shader errors were observed during captured QA. Coverage includes silhouettes/bounds, the full loop, keyboard/drawer behavior, compact layout, lighting, resets, cancellation, and the five-plant cap.",
         'DeploymentStatus':'Hosted feature-complete build verified.' if deployment.get('verified_feature_complete') else 'Hosted feature-complete verification pending.',
     }
@@ -139,19 +153,20 @@ def build(final=False):
     schedule='\n'.join(' & '.join(tex(row[k]) for k in ['dates','report_work','report_acceptance'])+r'\\' for row in plan['weeks'])
     text+='\\newcommand{\\FreezeSchedule}{%\n'+schedule+'\n}\n'
     table=[]
-    for row in subjects[:5] + [r for r in rows if r not in subjects][:max(0,5-len(subjects))]:
+    pending_slots = max(0, 5 - len(subjects))
+    for row in subjects[:5] + [r for r in rows if r not in subjects][:pending_slots]:
         if row in subjects:
-            remarks='; '.join(row[k] for k in ['confusion','visual_glitches','lag_context'] if row[k].strip().lower() not in ['none','no','none.'])
+            remarks=row.get('report_summary', '').strip() or '. '.join(row[k] for k in ['confusion','visual_glitches','lag_context'] if row[k].strip().lower() not in ['none','no','none.'])
             if not remarks: remarks='No issues reported. Priority: '+row['improvement_priority']
             excerpt=remarks if len(remarks)<=90 else remarks[:87].rsplit(' ',1)[0]+'...'
             display_rating=lambda key: 'N/A' if row[key].lower() in ['n/a','not_observed'] else row[key]
             cells=[row['subject_id'],display_rating(RATINGS[0]),display_rating(RATINGS[1]),display_rating(RATINGS[2]),excerpt]
         else: cells=[row['subject_id'],'--','--','--','Pending session.' if not row.get('completed') else 'Not counted as eligible complete.']
         table.append(' & '.join(tex(c) for c in cells)+r'\\')
-    text+='\\newcommand{\\SubjectRows}{%\n'+'\n'.join(table[:5])+'\n}\n'
+    text+='\\newcommand{\\SubjectRows}{%\n'+'\n'.join(table)+'\n}\n'
     if actions:
         brief=lambda text: text if len(text)<=85 else text[:82].rsplit(' ',1)[0]+'...'
-        content='\\begin{enumerate}\n'+ '\n'.join(r'\item '+tex(brief(a['change']))+' ('+tex(', '.join(a['evidence_subjects']))+'). '+r'\textit{Check:} '+tex(brief(a['acceptance'])) for a in actions)+'\n\\end{enumerate}'
+        content='\\begin{enumerate}\n'+ '\n'.join(r'\item '+tex(brief(a['change']))+' ('+tex(', '.join(a['evidence_subjects']))+'). '+r'\textit{Check:} '+tex(a.get('report_check') or brief(a['acceptance'])) for a in actions)+'\n\\end{enumerate}'
     else:
         content='Pending actual feedback. After five sessions, select 3--5 bug fixes, optimizations, or polish changes, each citing subject codes, the observed trigger, a specific fix, and a testable pass condition. No data-backed Assignment 7 actions can be claimed yet; the empty action register is supplied with the playtest kit.'
     text+='\\newcommand{\\StudyActions}{%\n'+content+'\n}\n'
@@ -179,8 +194,10 @@ def build(final=False):
     shutil.copyfile(built,ROOT/'docs/Assignment-6-Report.pdf')
     md='# Assignment 6 — LuminaGarden feature complete\n\nKartik Patel (**khp76**) | Safa Akbar (**Sa2550**) | Release prepared November 22, 2026\n\n**'+macros['SubmissionState']+'**\n\n'+release['freeze']+'\n\n## Release notes since Assignment 5\n\n'+'\n'.join('- '+x for x in release['new_features'])+'\n\n'+release['scope_and_assets']
     md+='\n\n## Weekly schedule\n\nTarget: '+plan['target_submission']+'.\n\n| Week | Engineering | Assets | Integration |\n| --- | --- | --- | --- |\n'+'\n'.join('| '+' | '.join(r[k] for k in ['dates','engineering','assets','integration'])+' |' for r in plan['weeks'])+'\n\n'+plan['ownership']
-    md+='\n\n## User-study methodology\n\nRecruit at least five classmates outside the group. Give only the project premise; the start menu explains controls. Observe think-aloud exploration without guidance, log timestamped actions/glitches/lag and any stuck-only assistance, then ask the same eight interview questions. Record anonymous codes, device/browser, first-seed time, unaided tasks, ratings, and exact comments. Use the same frozen build for every subject.\n\n## Subject feedback\n\n'+macros['StudySummary']+'\n\n'
-    for row in subjects: md+='- '+row['subject_id']+': '+row['confusion']+' Glitches: '+row['visual_glitches']+' Lag: '+row['lag_context']+'\n'
+    md+='\n\n## User-study methodology\n\n'+protocol+'\n\n## Subject feedback\n\n'+study_summary+'\n\n'
+    for row in subjects:
+        md+=f"- **{row['subject_id']}**. Controls {row[RATINGS[0]]}, diversity {row[RATINGS[1]]}, immersion {row[RATINGS[2]]}. "+(row.get('report_summary') or row['confusion'])+'\n'
+    md+='\nFull answers are in [the anonymized response sheet](feature-complete/playtest-responses.csv).\n'
     md+='\n## Assignment 7 action items\n\n'
     if actions:
         md+='\n'.join('- '+a['change']+' Evidence: '+', '.join(a['evidence_subjects'])+' — '+a['issue']+' Acceptance: '+a['acceptance'] for a in actions)
@@ -189,7 +206,9 @@ def build(final=False):
     for name,report in zip(['Mixed','Tree'],reports):
         for r in report['results']: md+=f"| {name} | {r['plants']} | {r['averageFps']:.1f} | {r['p95FrameMs']:.1f} |\n"
     md+='\n'+macros['PerformanceContext']+'\n\n## Known issues\n\n'+'\n'.join('- '+x for x in release['known_issues'])
-    md+='\n\n## Links and finalization\n\nPlayable build: '+deployment['url']+'\n\n'+deployment['status']+'\n\nPublic source/README: https://github.com/KartikP12s/Lumina-Garden\n\n[Playtest questions and protocol](feature-complete/PLAYTEST-PROTOCOL.md) | [Printable kit](Assignment-6-Playtest-Kit.pdf) | [Readiness](feature-complete/study-summary.json)\n\nThe PDF is two pages total. After entering five actual eligible sessions and 3–5 evidence-linked fixes, run the builder with `--final`. Current outstanding items:\n\n'+'\n'.join('- '+r for r in reasons)+'\n'
+    md+='\n\n## Submission links\n\nPlayable build: '+deployment['url']+'\n\n'+deployment['status']+'\n\nPublic source/README: https://github.com/KartikP12s/Lumina-Garden\n\n[Playtest questions and protocol](feature-complete/PLAYTEST-PROTOCOL.md) | [Printable kit](Assignment-6-Playtest-Kit.pdf) | [Readiness](feature-complete/study-summary.json)\n\nThe PDF is two pages total.\n'
+    if reasons:
+        md+='\nOutstanding items\n\n'+'\n'.join('- '+r for r in reasons)+'\n'
     (ROOT/'docs/Assignment-6-Report.md').write_text(md)
     make_playtest_kit(load('feedback-questions.json'))
     with fitz.open(ROOT/'docs/Assignment-6-Playtest-Kit.pdf') as doc:

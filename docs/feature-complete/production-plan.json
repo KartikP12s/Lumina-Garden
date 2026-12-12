@@ -5,11 +5,11 @@
   "weeks": [
     {
       "dates": "Nov 23–29",
-      "engineering": "Conduct five outside-group classmate sessions; reproduce observed failures and profile affected interactions. Fix existing behavior only.",
+      "engineering": "Record five peer interviews and reproduce reported UI and performance issues.",
       "assets": "Check existing silhouettes, labels, contrast, bloom, and shadows from observed feedback.",
-      "integration": "Record methodology/results and select 3–5 evidence-backed Assignment 7 fixes. No new features.",
-      "report_work": "Run five peer sessions; reproduce UI/performance failures. Review current silhouettes, labels, and glow.",
-      "report_acceptance": "Record real feedback; select 3–5 evidence-backed Assignment 7 fixes."
+      "integration": "Summarize the interviews and confirm Assignment 7 priorities.",
+      "report_work": "Record five peer interviews. Reproduce reported UI, visual, and performance issues.",
+      "report_acceptance": "Summarize the interviews and confirm Assignment 7 priorities."
     },
     {
       "dates": "Nov 30–Dec 6",

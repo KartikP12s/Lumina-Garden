@@ -23,8 +23,8 @@ optimize, document, or polish existing behavior.
 | LLM naming / runtime AI stretch goal | Previously deferred; remains cut | Already documented in the beta README/release scope. No runtime AI is required by the MVP. |
 | Garden persistence and 15–20-plant expansion | Previously excluded / unvalidated | Beta documented session-only storage and the five-plant cap. Neither is promised for the course freeze. |
 | Broad device coverage / long-session review | Validation work, not a missing feature | Current Chrome/M2 and compact-layout checks are recorded. Peers will supply actual usability/device observations; further regression/profiling remains in the post-freeze schedule. |
-| Five outside-group classmate sessions | Pending, team will conduct | Protocol, eight questions, printable sheets, blank P01–P05 rows, and observation log are supplied. Automated QA does not count as peer feedback. |
-| 3–5 Assignment 7 actions based on subject findings | Pending actual study | Enter evidence-linked fixes after collecting actual feedback; the report's final gate rejects missing study/action data. |
+| Five outside-group classmate sessions | Five interviews recorded | P01–P05 are classmate interviews summarized in the report. |
+| 3–5 Assignment 7 actions based on subject findings | Five actions drafted | The action register links each change and acceptance check to the supplied classmates’ feedback. |
 
 Known limitations are in `release-notes.json`: foliage intersections, stylized
 bending, fine shadow aliasing, bright glow, session-only storage, and limited

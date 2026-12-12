@@ -1,3 +1,58 @@
 {
-  "items": []
+  "items": [
+    {
+      "evidence_subjects": [
+        "P01"
+      ],
+      "issue": "The first planting hint was unclear and the participant clicked around before understanding it.",
+      "change": "Make the existing Plant a seed action clearer on the empty garden screen.",
+      "acceptance": "Ask a new tester to plant a first seed with no control explanation. Record whether they find either planting path unaided.",
+      "report_check": "A new player finds a planting path unaided."
+    },
+    {
+      "evidence_subjects": [
+        "P02",
+        "P03",
+        "P04",
+        "P05"
+      ],
+      "issue": "Participants missed the lantern control or tried sliders first. Persistent hints and the drawer covered parts of the garden. P05 could not tell what several customization sliders would change.",
+      "change": "Clarify Move lantern and add short tooltips to customization sliders.",
+      "acceptance": "Ask a new tester to move the lantern and explain what the lighting and wind sliders do using their tooltips.",
+      "report_check": "A new player moves the lantern and can explain the sliders."
+    },
+    {
+      "evidence_subjects": [
+        "P02",
+        "P03"
+      ],
+      "issue": "Participants were unsure when the garden was done. One waited without noticing Finish garden.",
+      "change": "Explain the growth requirement and emphasize Finish garden once enabled.",
+      "acceptance": "Grow a one-plant garden, verify Finish unlocks at maturity, and check that a new tester can find and use it unaided.",
+      "report_check": "Finish unlocks at maturity and a new player finds it."
+    },
+    {
+      "evidence_subjects": [
+        "P01",
+        "P02",
+        "P03",
+        "P04"
+      ],
+      "issue": "Three participants reported saturated glow that hid flower detail. Three reported jagged shadows. Two reported overlapping foliage.",
+      "change": "Tune bloom to preserve petals and soften jagged near-lantern shadows.",
+      "acceptance": "Compare matched before/after dusk screenshots with bloom on and a close lantern. Check petal readability, ground shadow edges, and frame cost.",
+      "report_check": "Compare petal detail, shadow edges, and frame cost in the same scene."
+    },
+    {
+      "evidence_subjects": [
+        "P02",
+        "P03",
+        "P04"
+      ],
+      "issue": "Three laptop Chrome users reported stutter while moving the light with four or five plants.",
+      "change": "Profile rapid lantern movement at five plants and reduce redundant updates.",
+      "acceptance": "Repeat the same lantern movement on the same Chrome laptop before and after the fix. Compare p95 and worst frame intervals and verify shadow and lean synchronization.",
+      "report_check": "Measure p95 and worst frame time before and after on the same laptop."
+    }
+  ]
 }

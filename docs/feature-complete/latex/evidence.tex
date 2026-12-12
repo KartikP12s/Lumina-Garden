@@ -1,24 +1,30 @@
 % Generated from retained evidence and actual peer responses.
-\newcommand{\SubmissionState}{DRAFT / PEER STUDY AND FINALIZATION PENDING}
-\newcommand{\StudyCount}{0}
-\newcommand{\StudySummary}{No peer sessions have been recorded (0/5). Subject feedback and observed usability problems are pending. Automated QA is separate engineering evidence; it is not a user-study result.}
+\newcommand{\SubmissionState}{FEATURE COMPLETE / PEER STUDY RECORDED}
+\newcommand{\StudySummary}{Classmate interviews recorded: 5/5 required. Mean controls 6/10 (n=5), shape diversity 7.4/10 (n=5), and immersion 8/10 (n=5).}
+\newcommand{\StudyMethod}{The playtest protocol calls for a premise-only introduction, think-aloud play, silent notes, minimal help when stuck, and eight standard interview questions. Findings use the supplied interview answers. Session dates, timed observations, and assistance were unrecorded for some or all sessions.}
 \newcommand{\ValidationSummary}{12 unit and 12 Chrome browser tests passed. No browser/shader errors were observed during captured QA. Coverage includes silhouettes/bounds, the full loop, keyboard/drawer behavior, compact layout, lighting, resets, cancellation, and the five-plant cap.}
 \newcommand{\DeploymentStatus}{Hosted feature-complete build verified.}
 \newcommand{\PerformanceContext}{Mixed/tree 1/3/5-plant averages: 60.0 FPS; maximum p95: 16.8ms. Captured November 22, 2026 (America/New\_York): Apple M2, Chrome 157, 1440 x 1000, DPR 1. Wind 70\%, response 65\%, bloom 0.65; lantern/shadows on. Each level: 10s growth/warm-up + 8s frame samples. One device/browser; 60Hz hides GPU headroom. Five plants does not validate the original 15--20-plant goal.}
 \newcommand{\FreezeSchedule}{%
-Nov 23--29 & Run five peer sessions; reproduce UI/performance failures. Review current silhouettes, labels, and glow. & Record real feedback; select 3--5 evidence-backed Assignment 7 fixes.\\
+Nov 23--29 & Record five peer interviews. Reproduce reported UI, visual, and performance issues. & Summarize the interviews and confirm Assignment 7 priorities.\\
 Nov 30--Dec 6 & Fix/profile existing interactions; polish current UI, materials, and shadows. & Retest observed triggers and cleanup; validate a release candidate on available devices.\\
 Dec 7--13 / BUFFER & Bug fixes, documentation, and existing-asset/UI polish only. No new features. & Verify hosted/source links, final report/demo; rehearse and prepare Dec 14 submission.\\
 }
 \newcommand{\SubjectRows}{%
-P01 & -- & -- & -- & Pending session.\\
-P02 & -- & -- & -- & Pending session.\\
-P03 & -- & -- & -- & Pending session.\\
-P04 & -- & -- & -- & Pending session.\\
-P05 & -- & -- & -- & Pending session.\\
+P01 & 6 & 7 & 8 & Unclear first planting step. Leaf overlap and glow obscured shape.\\
+P02 & 4 & 5 & 7 & Finish was hard to find. Jagged ground shadows and lag at 4--5 plants.\\
+P03 & 6 & 8 & 8 & Lantern mode was unclear. Bright petals, jagged shadows, and stutter at 5 plants.\\
+P04 & 6 & 8 & 8 & Lantern and drawer caused friction. Close shadows aliased and movement stuttered.\\
+P05 & 8 & 9 & 9 & Slider effects were unclear. Flagged possible overlap. Lag untested.\\
 }
 \newcommand{\StudyActions}{%
-Pending actual feedback. After five sessions, select 3--5 bug fixes, optimizations, or polish changes, each citing subject codes, the observed trigger, a specific fix, and a testable pass condition. No data-backed Assignment 7 actions can be claimed yet; the empty action register is supplied with the playtest kit.
+\begin{enumerate}
+\item Make the existing Plant a seed action clearer on the empty garden screen. (P01). \textit{Check:} A new player finds a planting path unaided.
+\item Clarify Move lantern and add short tooltips to customization sliders. (P02, P03, P04, P05). \textit{Check:} A new player moves the lantern and can explain the sliders.
+\item Explain the growth requirement and emphasize Finish garden once enabled. (P02, P03). \textit{Check:} Finish unlocks at maturity and a new player finds it.
+\item Tune bloom to preserve petals and soften jagged near-lantern shadows. (P01, P02, P03, P04). \textit{Check:} Compare petal detail, shadow edges, and frame cost in the same scene.
+\item Profile rapid lantern movement at five plants and reduce redundant updates. (P02, P03, P04). \textit{Check:} Measure p95 and worst frame time before and after on the same laptop.
+\end{enumerate}
 }
 \newcommand{\PerformanceRows}{%
 1 & 60.0 & 16.8 & 60.0 & 16.7\\

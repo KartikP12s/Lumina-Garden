@@ -65,7 +65,7 @@ test('lantern can be disabled and beta benchmark locks all new controls', async 
   await page.locator('#workload').selectOption('tree');
   await page.locator('#benchmark').click();
   for (const id of ['species', 'lamp-x', 'lamp-z', 'response', 'shadows', 'mode-lantern']) await expect(page.locator('#' + id)).toBeDisabled();
-  expect(await page.evaluate(() => (window as any).__lumina.benchmark.version)).toBe('0.4.0-feature-complete');
+  expect(await page.evaluate(() => (window as any).__lumina.benchmark.version)).toBe('1.0.0');
   expect(await page.evaluate(() => (window as any).__lumina.species)).toEqual(['tree']);
   await page.locator('#stop').click(); await expect(page.locator('#species')).toBeEnabled();
   await page.locator('#menu').click(); await page.locator('#start-garden').click();

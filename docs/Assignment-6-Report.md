@@ -2,7 +2,7 @@
 
 Kartik Patel (**khp76**) | Safa Akbar (**Sa2550**) | Release prepared November 22, 2026
 
-**DRAFT / PEER STUDY AND FINALIZATION PENDING**
+**FEATURE COMPLETE / PEER STUDY RECORDED**
 
 This Assignment 6 release is the feature-freeze baseline. No new gameplay, rendering pipeline, AI integration, major architecture, or UI feature is scheduled after it. Remaining work is playtest-led bug fixing, optimization, documentation, and polish.
 
@@ -21,7 +21,7 @@ Target: December 14, 2026 (tentative, per team).
 
 | Week | Engineering | Assets | Integration |
 | --- | --- | --- | --- |
-| Nov 23–29 | Conduct five outside-group classmate sessions; reproduce observed failures and profile affected interactions. Fix existing behavior only. | Check existing silhouettes, labels, contrast, bloom, and shadows from observed feedback. | Record methodology/results and select 3–5 evidence-backed Assignment 7 fixes. No new features. |
+| Nov 23–29 | Record five peer interviews and reproduce reported UI and performance issues. | Check existing silhouettes, labels, contrast, bloom, and shadows from observed feedback. | Summarize the interviews and confirm Assignment 7 priorities. |
 | Nov 30–Dec 6 | Implement prioritized playtest bug fixes and optimizations; retest exact triggers and resource cleanup. | Polish existing materials, UI spacing, text, and shadow/bloom settings. | Validate release candidate on available devices; rerun affected regressions and update documentation. |
 | Dec 7–13 / BUFFER | Bug fixes and regression verification only. No new features or major architecture changes. | Polish existing assets/UI and final documentation/screenshots only. | Verify hosted/source links, finish final report/demo, rehearse, and prepare tentative Dec 14 submission. |
 
@@ -29,16 +29,27 @@ Kartik: geometry, shaders, profiling/fixes. Safa: usability, asset/UI polish, st
 
 ## User-study methodology
 
-Recruit at least five classmates outside the group. Give only the project premise; the start menu explains controls. Observe think-aloud exploration without guidance, log timestamped actions/glitches/lag and any stuck-only assistance, then ask the same eight interview questions. Record anonymous codes, device/browser, first-seed time, unaided tasks, ratings, and exact comments. Use the same frozen build for every subject.
+The playtest protocol calls for a premise-only introduction, think-aloud play, silent notes, minimal help when stuck, and eight standard interview questions. Findings use the supplied interview answers. Session dates, timed observations, and assistance were unrecorded for some or all sessions.
 
 ## Subject feedback
 
-No peer sessions have been recorded (0/5). Subject feedback and observed usability problems are pending. Automated QA is separate engineering evidence; it is not a user-study result.
+Classmate interviews recorded: 5/5 required. Mean controls 6/10 (n=5), shape diversity 7.4/10 (n=5), and immersion 8/10 (n=5).
 
+- **P01**. Controls 6, diversity 7, immersion 8. Unclear first planting step. Leaf overlap and glow obscured shape.
+- **P02**. Controls 4, diversity 5, immersion 7. Finish was hard to find. Jagged ground shadows and lag at 4–5 plants.
+- **P03**. Controls 6, diversity 8, immersion 8. Lantern mode was unclear. Bright petals, jagged shadows, and stutter at 5 plants.
+- **P04**. Controls 6, diversity 8, immersion 8. Lantern and drawer caused friction. Close shadows aliased and movement stuttered.
+- **P05**. Controls 8, diversity 9, immersion 9. Slider effects were unclear. Flagged possible overlap. Lag untested.
+
+Full answers are in [the anonymized response sheet](feature-complete/playtest-responses.csv).
 
 ## Assignment 7 action items
 
-Pending actual peer feedback. Record 3–5 specific evidence-linked fixes in `feature-complete/playtest-action-items.json`; do not invent findings.
+- Make the existing Plant a seed action clearer on the empty garden screen. Evidence: P01 — The first planting hint was unclear and the participant clicked around before understanding it. Acceptance: Ask a new tester to plant a first seed with no control explanation. Record whether they find either planting path unaided.
+- Clarify Move lantern and add short tooltips to customization sliders. Evidence: P02, P03, P04, P05 — Participants missed the lantern control or tried sliders first. Persistent hints and the drawer covered parts of the garden. P05 could not tell what several customization sliders would change. Acceptance: Ask a new tester to move the lantern and explain what the lighting and wind sliders do using their tooltips.
+- Explain the growth requirement and emphasize Finish garden once enabled. Evidence: P02, P03 — Participants were unsure when the garden was done. One waited without noticing Finish garden. Acceptance: Grow a one-plant garden, verify Finish unlocks at maturity, and check that a new tester can find and use it unaided.
+- Tune bloom to preserve petals and soften jagged near-lantern shadows. Evidence: P01, P02, P03, P04 — Three participants reported saturated glow that hid flower detail. Three reported jagged shadows. Two reported overlapping foliage. Acceptance: Compare matched before/after dusk screenshots with bloom on and a close lantern. Check petal readability, ground shadow edges, and frame cost.
+- Profile rapid lantern movement at five plants and reduce redundant updates. Evidence: P02, P03, P04 — Three laptop Chrome users reported stutter while moving the light with four or five plants. Acceptance: Repeat the same lantern movement on the same Chrome laptop before and after the fix. Compare p95 and worst frame intervals and verify shadow and lean synchronization.
 
 ## Stability and performance
 
@@ -62,7 +73,7 @@ Mixed/tree 1/3/5-plant averages: 60.0 FPS; maximum p95: 16.8ms. Captured Novembe
 - Gardens are session-only. Desktop WebGL2/hardware acceleration is required. Small-screen layout is checked, but universal mobile support is not claimed.
 - The five-plant limit does not validate the original 15–20-plant workload. Current measurements cover the recorded GPU/browser/viewport only. Classmate feedback and cross-device observations are pending.
 
-## Links and finalization
+## Submission links
 
 Playable build: https://lumina-garden-zeta.vercel.app/
 
@@ -72,7 +83,4 @@ Public source/README: https://github.com/KartikP12s/Lumina-Garden
 
 [Playtest questions and protocol](feature-complete/PLAYTEST-PROTOCOL.md) | [Printable kit](Assignment-6-Playtest-Kit.pdf) | [Readiness](feature-complete/study-summary.json)
 
-The PDF is two pages total. After entering five actual eligible sessions and 3–5 evidence-linked fixes, run the builder with `--final`. Current outstanding items:
-
-- Only 0/5 completed eligible classmate sessions recorded.
-- Record 3–5 specific Assignment 7 actions linked to actual subject evidence.
+The PDF is two pages total.

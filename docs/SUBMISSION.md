@@ -1,3 +1,16 @@
+# Assignment 7 — final project submission
+
+**Group:** Kartik Patel (**khp76**) and Safa Akbar (**Sa2550**).
+
+- **Engineering retrospective:** [Assignment-7-Report.pdf](Assignment-7-Report.pdf) · three pages. [Editable source](Assignment-7-Report.md).
+- **Final playable build:** [LuminaGarden 1.0 on Vercel](https://lumina-garden-zeta.vercel.app/).
+- **Public source / README:** [KartikP12s/Lumina-Garden](https://github.com/KartikP12s/Lumina-Garden).
+- **Final captioned demo:** [GitHub release video](https://github.com/KartikP12s/Lumina-Garden/releases/tag/v1.0.0) · about 2:10. Start, plant, move the lantern, finish, restart, and explain both graphics pillars.
+- **Team screen recording:** [Google Drive](https://drive.google.com/file/d/1QfrXmkfj2PtAmQ1OP5zoA5w2lGSccTA3/view?usp=sharing) · supplemental 1:14 clip.
+- **Playtest fixes and measured results:** [release evidence](final/README.md).
+
+---
+
 # Assignment 6 — feature-complete submission
 
 - **Playable build:** https://lumina-garden-zeta.vercel.app/
@@ -9,22 +22,17 @@
 - **Playtest handout:** [Assignment-6-Playtest-Kit.pdf](Assignment-6-Playtest-Kit.pdf).
 - **Questions / protocol:** [feedback questions](feature-complete/FEEDBACK-QUESTIONS.md)
   and [testing protocol](feature-complete/PLAYTEST-PROTOCOL.md).
-- **Responses / notes:** `feature-complete/playtest-responses.csv` (P01–P05 blank)
+- **Responses / notes:** `feature-complete/playtest-responses.csv` (five responses entered)
   and `feature-complete/playtest-observations.csv`.
 - **Assignment 7 actions:** `feature-complete/playtest-action-items.json`.
 - **Checklist / scope:** [requirement status](feature-complete/CHECKLIST.md)
   and [feature-freeze scope](feature-complete/SCOPE-MATRIX.md).
 
-**Study pending: 0/5 classmates. The report is a draft, not ready to submit yet.**
-The team will conduct the actual peer sessions. Do not explain the controls;
-let onboarding work, observe think-aloud play, take timestamped notes, and ask
-the same questions afterward. Participants must be classmates outside the group.
-
-After collecting five real eligible sessions, enter the answers and choose
-3–5 specific Assignment 7 fixes supported by subject observations. Run
-`scripts/build-feature-complete-report.py --final` with the README's document
-environment. It checks actual session fields, eligibility, ratings, evidence
-links, deployment, and the two-page limit. Automated QA is not peer-study data.
+**Peer study status: five of five interviews recorded.** The two-page report
+contains the five classmates’ ratings and feedback, five Assignment 7 action
+items, and links to the hosted build and source. Some session details and
+independent observer notes were unavailable in the supplied forms. The roster
+with names and NetIDs is stored locally outside Git tracking.
 
 The feature freeze applies to this Assignment 6 baseline. No new mechanics,
 rendering pipelines, AI integrations, major architecture, or UI features are
