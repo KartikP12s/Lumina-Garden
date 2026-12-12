@@ -22,7 +22,7 @@ async function caption(title, detail) {
       card = document.createElement('div');
       card.id = 'recording-caption';
       card.setAttribute('popover', 'manual');
-      card.style.cssText = 'position: fixed; inset: auto 26px 28px auto; margin: 0; padding: 13px 17px; max-width: 382px; box-sizing: border-box; border: 1px solid #536b54; border-left: 4px solid #b8e0a3; border-radius: 10px; background: #11231ff2; color: #f4fff1; font: 17px/1.4 system-ui, sans-serif; pointer-events: none; z-index: 2147483647;';
+      card.style.cssText = 'position: fixed; inset: 192px 26px auto auto; margin: 0; padding: 13px 17px; max-width: 382px; box-sizing: border-box; border: 1px solid #536b54; border-left: 4px solid #b8e0a3; border-radius: 10px; background: #11231ff2; color: #f4fff1; font: 17px/1.4 system-ui, sans-serif; pointer-events: none; z-index: 2147483647;';
       card.append(document.createElement('strong'), document.createElement('div'));
       card.firstElementChild.style.cssText = 'display: block; color: #c7ecb3; font-size: 19px; margin-bottom: 4px;';
       document.body.append(card);

@@ -144,18 +144,17 @@ version, family workload, wind/light/shadow settings, browser/GPU, canvas size,
 DPR, FPS/frame times, draw calls, and triangles. The five-plant cap also applies
 here and in the guided demo.
 
-Real results for the full-screen build are retained in
-[the mixed workload](docs/feature-complete/benchmark-mixed.json) and
-[the tree workload](docs/feature-complete/benchmark-tree.json): approximately
-60 FPS in the captured Apple M2 / Chrome 157 / 1440 × 1000 / DPR 1 run.
-This does not establish the original 15–20-plant target, spare GPU headroom,
-or performance on other devices. Foliage overlap, finite shadow resolution,
-bright glow, session-only storage, and device coverage remain documented limits.
+The [final release evidence](docs/final/README.md) compares fixed and moving
+lantern workloads on the same Apple M2, Chrome 158, and 1440 × 1000 viewport
+at DPR 1. Both builds held near 60 FPS with five mature trees. The final
+release applied far fewer updates per input burst. These results apply to
+the tested device and five-plant workload.
 
-To recapture current evidence, run `npm run build`, `npm run preview`, then
-`npm run capture:feature-complete` in another terminal. It captures actual
-screenshots and two real stress tests in about three minutes. Historical
-Assignment 3/alpha/beta measurements are preserved separately.
+The [mixed workload](docs/feature-complete/benchmark-mixed.json) and
+[tree workload](docs/feature-complete/benchmark-tree.json) are historical
+Assignment 6 evidence. To reproduce those captures, run the capture script
+from the feature-complete commit `22a1d17`. To reproduce the final comparison,
+follow the steps in the final release evidence.
 
 ## Core code and assets
 

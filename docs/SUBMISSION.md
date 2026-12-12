@@ -5,7 +5,7 @@
 - **Engineering retrospective:** [Assignment-7-Report.pdf](Assignment-7-Report.pdf) · three pages. [Editable source](Assignment-7-Report.md).
 - **Final playable build:** [LuminaGarden 1.0 on Vercel](https://lumina-garden-zeta.vercel.app/).
 - **Public source / README:** [KartikP12s/Lumina-Garden](https://github.com/KartikP12s/Lumina-Garden).
-- **Final captioned demo:** [GitHub release video](https://github.com/KartikP12s/Lumina-Garden/releases/tag/v1.0.0) · about 2:10. Start, plant, move the lantern, finish, restart, and explain both graphics pillars.
+- **Final captioned demo:** [GitHub release video](https://github.com/KartikP12s/Lumina-Garden/releases/tag/v1.0.0) · 2:07. Start, plant, move the lantern, finish, restart, and explain both graphics pillars.
 - **Team screen recording:** [Google Drive](https://drive.google.com/file/d/1QfrXmkfj2PtAmQ1OP5zoA5w2lGSccTA3/view?usp=sharing) · supplemental 1:14 clip.
 - **Playtest fixes and measured results:** [release evidence](final/README.md).
 

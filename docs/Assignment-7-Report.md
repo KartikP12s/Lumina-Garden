@@ -8,7 +8,7 @@ LuminaGarden is a TypeScript and Three.js garden that grows up to five glowing p
 
 - [Play the final WebGL build](https://lumina-garden-zeta.vercel.app/)
 - [Public source, README, and run instructions](https://github.com/KartikP12s/Lumina-Garden)
-- [Final captioned demo on the GitHub release](https://github.com/KartikP12s/Lumina-Garden/releases/tag/v1.0.0) · about 2:10, complete loop and technical walkthrough
+- [Final captioned demo on the GitHub release](https://github.com/KartikP12s/Lumina-Garden/releases/tag/v1.0.0) · 2:07, complete loop and technical walkthrough
 - [Team screen recording on Google Drive](https://drive.google.com/file/d/1QfrXmkfj2PtAmQ1OP5zoA5w2lGSccTA3/view?usp=sharing) · 1:14 supplemental clip
 
 ## Playtest resolution
